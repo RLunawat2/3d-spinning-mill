@@ -164,6 +164,34 @@ body.min .panel footer { border-top: 0; padding-top: 0; }
 .scores { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; margin: .4rem 0; font-size: .92rem; font-variant-numeric: tabular-nums; }
 .scores dd { margin: 0; color: var(--soft); }
 
+/* ---------- experiment ---------- */
+.dock .top .lab { flex: none; margin-left: auto; font-size: .9rem; height: 2rem; padding: 0 .75rem; border-radius: 1rem; border-color: var(--accent); }
+.scrolls .model { font-size: .86rem; line-height: 1.4; color: var(--soft); margin: .2rem 0 .3rem; }
+/* The sliders stay in sight while the results scroll below them */
+.labset { position: sticky; top: -.9rem; z-index: 1; display: grid; gap: .1rem; margin: 0 -1rem .6rem; padding: .5rem 1rem .3rem; background: var(--solid); border-bottom: 1px solid var(--line); }
+.labset label { display: block; font-size: .88rem; line-height: 1.25; }
+.labset label > div { display: flex; justify-content: space-between; }
+.labset em { font-style: normal; font-weight: 600; }
+.labset span { font-variant-numeric: tabular-nums; }
+.scrolls .advice { background: var(--tint); border-radius: .6rem; padding: .45rem .75rem; min-height: 3.4rem; font-size: .9rem; line-height: 1.35; margin: 0 0 .3rem; }
+.result { border-bottom: 1px solid var(--line); padding: .3rem 0; }
+.result > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .5rem; font-size: .9rem; }
+.result strong { font-size: 1.25rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.result span { color: var(--soft); font-size: .82rem; line-height: 1.2; margin-left: auto; }
+.result .soft { margin-left: 0; }
+.result svg { display: block; width: 100%; overflow: visible; }
+.result svg text { font-size: 10.5px; fill: var(--soft); }
+.result .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.result .dot { fill: var(--accent); stroke: var(--solid); stroke-width: 2; }
+.result .base { stroke: var(--line); }
+.result .level { stroke: var(--soft); stroke-dasharray: 2 4; opacity: .7; }
+.result .guide { stroke: var(--soft); }
+.result .dead { fill: var(--fill); }
+.scrolls .goals { list-style: none; padding: 0; }
+.goals li { display: flex; gap: .55rem; }
+.goals .done b { color: var(--ok); }
+.scrolls summary { cursor: pointer; font-weight: 600; margin: .6rem 0; }
+
 /* ---------- before and after ---------- */
 .compare { position: absolute; background: var(--solid); padding: .7rem .9rem; display: flex; flex-direction: column; gap: .5rem; overflow-y: auto; scrollbar-width: thin; }
 .compare > * { flex: none; }
@@ -196,7 +224,7 @@ body.comparing .dock .now { display: none; }
 .dock .now { position: absolute; left: 50%; bottom: calc(100% + .5rem); transform: translateX(-50%); padding: .3rem .95rem; border-radius: 1rem; background: var(--bg); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: .92rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .dock .now:empty { display: none; }
 .dock .views { min-width: 0; display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin: -.2rem; padding: .2rem; }
-.dock .views button { font-size: .9rem; height: 2rem; padding: 0 .75rem; border-radius: 1rem; flex: none; }
+.dock .views button { font-size: .9rem; height: 2rem; padding: 0 .5rem; border-radius: 1rem; flex: none; }
 .dock .row { display: flex; gap: .5rem 1.2rem; align-items: center; }
 .dock .sliders { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(8rem, 1fr); gap: 0 1.2rem; min-width: 0; }
 .dock .sliders label { display: block; font-size: .86rem; line-height: 1.2; min-width: 0; }

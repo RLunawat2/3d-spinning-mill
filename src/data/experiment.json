@@ -1,0 +1,61 @@
+{
+  "machine": "ringframe",
+  "view": "ring",
+  "title": "Experiment: spin your own yarn",
+  "short": "Strength and breaks show the direction only, not real mill values.",
+  "warning": "Simplified model. Count, twist, speed and output follow from simple formulas. Strength and end breaks only show the direction and the rough size of the change, compared with the standard yarn. Do not use them to set a real machine.",
+  "standard": "The dotted line is the standard yarn: 30s Ne, combed, with the ring frame's normal settings. The yarn in the 3D view follows your settings.",
+  "sliders": [
+    { "id": "draft", "label": "Draft", "min": 12, "max": 80, "step": 1, "low": "12: coarse yarn", "high": "80: fine yarn", "note": "How many times the roving is drawn out." },
+    { "id": "twist", "label": "Twist multiplier", "min": 2.4, "max": 5.6, "step": 0.1, "low": "2.4: soft", "high": "5.6: hard", "note": "How strongly the yarn is twisted for its thickness." },
+    { "id": "speed", "label": "Spindle speed", "min": 8000, "max": 28000, "step": 250, "low": "8,000 rpm", "high": "28,000 rpm", "note": "How fast the cop turns." }
+  ],
+  "model": {
+    "fibreConstant": 5315, "fibreDenier": 1.5,
+    "minFibres": { "combed": 33, "carded": 75 },
+    "routeStrength": { "combed": 19.95, "carded": 19.0 },
+    "bestTwist": 4.0, "lowTwistLoss": 2.2, "highTwistLoss": 0.9,
+    "unevenness": 0.5, "speedLoss": 0.06, "breakPower": 2, "thinPlaces": 2, "travellerLimit": 40, "heat": 0.08
+  },
+  "advice": {
+    "cannot": "This yarn cannot be spun: too few fibres are left side by side to hold together. Lower the draft.",
+    "cannotCarded": "This yarn cannot be spun from carded cotton: too few fibres are left side by side. Lower the draft, or switch to Combed.",
+    "hot": "The traveller is above its usual speed limit. It gets hot, wears fast and breaks the yarn.",
+    "soft": "With so little twist the fibres slide apart easily.",
+    "hard": "Beyond the strongest point more twist makes the yarn weaker again, and output drops.",
+    "fast": "Tension grows with the square of the speed, so ends break much more often.",
+    "fine": "A finer yarn has fewer fibres side by side. Every thin place is a bigger risk.",
+    "coarse": "A coarser yarn has more fibres side by side, so it is stronger and runs well.",
+    "slow": "Slow spindles are gentle on the yarn, but make less of it.",
+    "fair": "A steady setting. Try moving one slider at a time to see what it does."
+  },
+  "goals": [
+    { "text": "Spin a 50s yarn with no more end breaks than the standard yarn.", "test": { "ne": [49.5, 50.5], "breaksMax": 1 }, "why": "Fine yarn breaks more easily, so mills spin it more slowly." },
+    { "text": "Find the twist that makes the strongest 30s yarn.", "test": { "ne": [29.5, 30.5], "strongest": 0.05 }, "why": "Mills usually stay just below this point. The yarn is softer, and output is higher." },
+    { "text": "Make a quarter more 30s yarn per hour, with breaks at 1.5 × or less.", "test": { "ne": [29.5, 30.5], "outputMin": 1.25, "breaksMax": 1.5 }, "why": "Output rises with spindle speed and falls with twist. Less twist often costs fewer breaks than more speed." }
+  ],
+  "numbers": [
+    { "label": "Yarn count", "value": "roving count × draft", "status": "calculated", "note": "The roving count of 1.0 Ne is assumed. The small shortening by twist is left out." },
+    { "label": "Twist", "value": "twist multiplier × √Ne", "status": "calculated", "note": "In turns per inch." },
+    { "label": "Fewest fibres side by side", "value": "33 combed, 75 carded", "status": "sourced", "source": "structure", "note": "For normal conditions. Another NPTEL page gives about 85 for 38 mm fibre." },
+    { "label": "Fibres side by side", "value": "5,315 ÷ fibre denier ÷ Ne", "status": "sourced", "source": "faq" },
+    { "label": "Fibre fineness", "value": "1.5 denier", "status": "assumed" },
+    { "label": "Carded against combed strength", "value": "19.00 against 19.95 cN/tex", "status": "weak", "source": "tenacity", "note": "Averages over three yarn counts and three Egyptian cottons." },
+    { "label": "Strongest twist multiplier", "value": "4.0", "status": "weak", "source": "twistA", "source2": "twistB", "note": "One Egyptian study found 4.0 better than 3.6, and tried only those two. The search summary did not say which of these two papers it was." },
+    { "label": "Shape of the twist curve", "value": "rises to a peak, then falls", "status": "assumed", "note": "The shape is well known. How steep it is here is assumed." },
+    { "label": "More breaks at higher spindle speed", "value": "direction only", "status": "weak", "source": "speed", "note": "The size used here is assumed: tension grows with speed squared, and breaks with the square of tension over strength." },
+    { "label": "Traveller speed limit", "value": "about 40 m/s", "status": "sourced", "source": "traveller", "note": "Above it the model adds extra breaks. How many is assumed." },
+    { "label": "Effect of thin places on breaks", "value": "grows as the fibre limit comes near", "status": "assumed" },
+    { "label": "End breaks counted as good working", "value": "25 for 100 spindle hours, for 20s and 30s yarn", "status": "weak", "source": "twistA", "source2": "twistB", "note": "An older norm from 1999, for orientation only. The model does not use it." }
+  ],
+  "sources": {
+    "structure": { "title": "NPTEL: yarn structure", "url": "https://archive.nptel.ac.in/content/storage2/courses/116102038/spun%20yarns/yarn%20structure.htm" },
+    "faq": { "title": "NPTEL: ring spinning questions, module 4", "url": "https://archive.nptel.ac.in/content/storage2/courses/116102038/download/faqmod4.pdf" },
+    "tenacity": { "title": "Egyptian Journal of Agricultural Research, article 173984", "url": "https://ejar.journals.ekb.eg/article_173984_6ab697094bdef06388abd08512d08a8d.pdf" },
+    "twistA": { "title": "Egyptian cotton study, article 161170", "url": "https://journals.ekb.eg/article_161170_8533f80f400c73afde8e4d3baaf7ada9.pdf" },
+    "twistB": { "title": "Egyptian cotton study, article 189097", "url": "https://journals.ekb.eg/article_189097_ee4d48b9707011f564c680420be25f95.pdf" },
+    "speed": { "title": "Effect of spindle speed of ring frame on yarn quality", "url": "https://researchgate.net/profile/Prafull-Kolte/publication/330305159_Effect_of_Spindle_Speed_of_Ring_frame_on_yarn_quality/links/5c3811eb458515a4c71c9baa/Effect-of-Spindle-Speed-of-Ring-frame-on-yarn-quality.pdf" },
+    "traveller": { "title": "NPTEL: ring and traveller", "url": "https://archive.nptel.ac.in/content/storage2/courses/116102038/ring%20spinning/ring%20and%20traveller.htm" }
+  },
+  "sourceNote": "Read from web search summaries. The pages themselves were not opened, so check them before relying on a number."
+}

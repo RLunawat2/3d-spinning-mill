@@ -56,7 +56,7 @@ Light/dark, text size, reduced motion. Smooth on an ordinary laptop.
 - [x] 3. drawframe, comber
 - [x] 4. speedframe, autoconer, packing
 - [x] 5. Fibre tour (bale to cone), before/after view, quizzes
-- [ ] 6. Experiments: draft, twist, spindle speed -> count, strength, end
+- [x] 6. Experiments: draft, twist, spindle speed -> count, strength, end
       breaks (labelled as simplified models)
 
 ## Notes
@@ -73,3 +73,6 @@ Light/dark, text size, reduced motion. Smooth on an ordinary laptop.
   machine's JSON, first option is the right one. check.js has auditTour(),
   auditCompare() and auditQuiz().
 - Tour, before/after and quiz wording is general knowledge, not sourced.
+- Experiment (ring frame): model in core/experiment.js, constants and sources in
+  data/experiment.json, check with auditLab(). How strongly breaks and strength
+  react is assumed; sources were read from search summaries only.

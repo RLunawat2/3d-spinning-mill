@@ -149,7 +149,7 @@ export function calculated(m) {
 
 export async function createInternals({ data }) {
   const [ringCad, travCad, spinCad] = await Promise.all(['ring', 'traveller', 'spindle'].map(loadCad));
-  const f = figures(data.model);
+  let f = figures(data.model), rpmNow = data.model.spindleRpm, trial = null, finer = 1; // the experiment may change these
   const group = new THREE.Group();
   const xs = Array.from({ length: BAY }, (_, i) => (i - (BAY - 1) / 2) * PITCH);
   const axis = xs.map((x) => [x, 0, SPINDLE_Z]);
@@ -258,7 +258,8 @@ export async function createInternals({ data }) {
   tag('tape', tape);
   const brakes = new Copies(rbox(0.016, 0.055, 0.007, mat.red, 0, 0, 0, 0.003).geometry, mat.red, xs.map((x) => [x, RAIL_TOP - 0.03, SPINDLE_Z + 0.05]));
   tag('brake', brakes);
-  const lamps = new Copies(new THREE.BoxGeometry(0.012, 0.006, 0.004), sensor, xs.map((x) => [x + 0.022, RAIL_TOP - 0.009, SPINDLE_Z + 0.046]));
+  const lampMat = sensor.clone(); // green, or red when the yarn cannot be spun
+  const lamps = new Copies(new THREE.BoxGeometry(0.012, 0.006, 0.004), lampMat, xs.map((x) => [x + 0.022, RAIL_TOP - 0.009, SPINDLE_Z + 0.046]));
   tag('sensor', lamps);
   spindles.add(...turning, still, rung, tape, brakes, lamps);
   const tubes = new Copies(lathe(TUBE), tubeMat, axis);
@@ -276,7 +277,8 @@ export async function createInternals({ data }) {
   const rovingMat = new THREE.MeshStandardMaterial({ map: twistTexture('#f7f1e3', '#dccfae'), roughness: 1 });
   rovingMat.map.repeat.y = 60;
   const yarnMat = new THREE.MeshStandardMaterial({ map: twistTexture(), roughness: 0.9 });
-  yarnMat.map.repeat.y = 260;
+  const BANDS = 260, normalTwist = f.twist;
+  yarnMat.map.repeat.y = BANDS;
   const ROV_PTS = 28, STRAIGHT = 8, BALLOON = 34, WIND = 8;
   const rovStrands = xs.map(() => new Strand({ points: ROV_PTS, material: rovingMat }));
   const yarns = xs.map(() => new Strand({ points: STRAIGHT + BALLOON + WIND, sides: 6, material: yarnMat }));
@@ -315,9 +317,24 @@ export async function createInternals({ data }) {
     return out.set(0, R_BOT * (Math.cos(a) - 1) - rest * Math.sin(a) + 0.0002, R_BOT * Math.sin(a) + rest * Math.cos(a));
   }
 
+  // Run at the experiment's count, twist and speed, or at the normal ones (null)
+  function setTrial(next) {
+    trial = next;
+    const m = { ...data.model, ...next }, broken = !!next?.broken;
+    f = figures(m);
+    rpmNow = m.spindleRpm;
+    finer = Math.sqrt(data.model.countNe / m.countNe); // yarn width goes with the root of its weight
+    [f.back, f.middle, f.delivery].forEach((v, i) => { fibres.nips[i].v = v; });
+    yarnMat.map.repeat.y = BANDS * (f.twist / normalTwist);
+    for (const y of yarns) y.visible = !broken;
+    webs.visible = !broken;
+    for (const c of [lampMat.color, lampMat.emissive]) c.set(broken ? '#ff4a3a' : '#36d27f');
+  }
+
   function update(dt, st) {
+    if ((st.trial ?? null) !== trial) setTrial(st.trial ?? null);
     const t = st.running ? dt * st.speed : 0;
-    const TAU = Math.PI * 2, rps = data.model.spindleRpm / 60;
+    const TAU = Math.PI * 2, rps = rpmNow / 60;
 
     // cop and ring rail
     if (Math.abs(st.cop - copP) > 0.004 || !shape) {
@@ -352,7 +369,7 @@ export async function createInternals({ data }) {
     const turnRov = -(roll.back * f.back) / 0.062;
     for (const r of rovings) r.place((i) => turnRov + i);
     rovingMat.map.offset.y = (rovingMat.map.offset.y - f.back * t * 60) % 1;
-    yarnMat.map.offset.y = (yarnMat.map.offset.y - f.delivery * t * 260) % 1;
+    yarnMat.map.offset.y = (yarnMat.map.offset.y - f.delivery * t * yarnMat.map.repeat.y) % 1;
     wander += t * 0.4;
     const tx = 0.002 * Math.sin(wander);
     guide.position.x = tx;
@@ -400,7 +417,7 @@ export async function createInternals({ data }) {
     const by = lerp(ringY, ly, 0.45);
     bcr.position.y = by + off.bcr;
     const bcrY = bcr.position.y;
-    const yarnR = 0.00055;
+    const yarnR = 0.00055 * finer;
     xs.forEach((x, i) => {
       let k = 0;
       for (let j = 0; j < STRAIGHT; j++, k++) path[k].lerpVectors(v[0].set(x + tx, apexW.y, apexW.z), v[1].set(x, ly, SPINDLE_Z), j / STRAIGHT);
@@ -499,7 +516,7 @@ export async function createInternals({ data }) {
 
   // Real speed now, and the speed as shown on screen
   function readouts(st) {
-    const lag = f.lagAt(windR), s = data.model.spindleRpm;
+    const lag = f.lagAt(windR), s = rpmNow;
     const k = st.running ? st.speed : 0;
     const rpm = (label, real, shown = real) => ({ label, real: `${real < 100 ? real.toFixed(1) : Math.round(real).toLocaleString('en')} rpm`, shown: `${(shown * k).toFixed(shown * k < 1 ? 2 : 1)} rpm` });
     return [

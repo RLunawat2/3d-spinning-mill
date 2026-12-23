@@ -2,6 +2,7 @@
 import './ui.css';
 import { drawMark, drawSample, drawStrip } from './compare.js';
 import { createQuiz } from './quiz.js';
+import { createLab, lab } from './experiment.js';
 
 // el('button.big', { onclick }, 'text', child...)
 export function el(spec, props = {}, ...kids) {
@@ -90,7 +91,7 @@ export function createUI({ root, mill, settings, on }) {
     el('dl', {}, ...[
       ['Orbit', 'Drag to turn, right-drag or two fingers to slide, scroll or pinch to zoom. Arrow keys, + and − do the same.'],
       ['Walk', 'W A S D or arrows to move and turn, drag to look, or use the buttons on screen.'],
-      ['E', 'Open the machine nearest you'], ['Esc', 'Close the machine'], ['Space', 'Run or pause'], ['L', 'Show or hide the names'], ['N, B', 'Fibre tour: next stop, back one stop'], ['C', 'Before and after, with a machine open'],
+      ['E', 'Open the machine nearest you'], ['Esc', 'Close the machine'], ['Space', 'Run or pause'], ['L', 'Show or hide the names'], ['N, B', 'Fibre tour: next stop, back one stop'], ['C', 'Before and after, with a machine open'], ['X', 'Experiment: spin your own yarn'],
     ].flatMap(([k, t]) => [el('dt', {}, k), el('dd', {}, t)])),
     el('div.soft', {}, mill.note));
 
@@ -324,13 +325,18 @@ export function createUI({ root, mill, settings, on }) {
   }
   const setAuto = (yes) => tourAuto.setAttribute('aria-pressed', String(yes));
 
+  const link = (s) => s && el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title);
+  const labView = createLab({ el, figure, link, on, slider: (...a) => slider(...a) });
   function showTab(id) {
+    if (tab === 'lab' && id !== 'lab') on.trial(null); // the machine goes back to its normal settings
     tab = id;
-    tabs.set(id);
+    tabs.set(id); // the experiment has no tab: its button is with the views
+    dock.querySelector('.lab')?.setAttribute('aria-pressed', String(id === 'lab'));
     speedRows = null;
     const { data, calc } = cur, p = data.panel;
     body.scrollTop = 0;
     if (id === 'quiz') quiz.show(body, cur);
+    else if (id === 'lab') labView.draw(body, { model: data.model, figures: cur.figures }, settings.process);
     else if (id === 'tour') {
       const t = tour;
       body.replaceChildren(el('div', { role: 'status' }, h(t.title), el('p', {}, t.text), t.extra ? el('p', {}, t.extra) : ''),
@@ -357,9 +363,8 @@ export function createUI({ root, mill, settings, on }) {
         ...data.speedNotes.map((t) => el('p.soft', {}, t)));
       speedRows = rows;
     } else {
-      const link = (s) => s && el('a', { href: data.sources[s].url, target: '_blank', rel: 'noopener noreferrer' }, data.sources[s].title);
       body.replaceChildren(el('p.soft', {}, data.sourceNote),
-        ...data.numbers.map((n) => figure(n, n.value ?? calc[n.calc], ...[n.source, n.source2].filter(Boolean).map((s) => el('div.soft', {}, 'Source: ', link(s))))),
+        ...data.numbers.map((n) => figure(n, n.value ?? calc[n.calc], ...[n.source, n.source2].filter(Boolean).map((s) => el('div.soft', {}, 'Source: ', link(data.sources[s]))))),
         h('Simplified in this model'), list(data.simplified));
     }
   }
@@ -384,8 +389,8 @@ export function createUI({ root, mill, settings, on }) {
     play.setAttribute('aria-label', play.title);
   }
 
-  function openMachine({ id, data, calc, state, views, viewParts }) {
-    cur = { id, data, calc, viewParts };
+  function openMachine({ id, data, calc, state, views, viewParts, figures }) {
+    cur = { id, data, calc, viewParts, figures };
     part = null;
     clearPins();
     jump.value = id;
@@ -407,7 +412,8 @@ export function createUI({ root, mill, settings, on }) {
     const isSlider = (_, i) => data.controls[i].type === 'slider';
     dock.replaceChildren(
       el('div.top', {}, el('div.views', { role: 'group', 'aria-label': 'Views' }, ...views.map((v) => el('button', { type: 'button', 'data-view': v, onclick: () => on.view(v) }, data.views[v])),
-        el('button.vs', { type: 'button', 'data-view': 'compare', title: 'The cotton going in, next to the cotton coming out', onclick: () => on.compare(compare.hidden ? 'machine' : null) }, 'Before / after')), now),
+        el('button.vs', { type: 'button', 'data-view': 'compare', title: 'The cotton going in, next to the cotton coming out', onclick: () => on.compare(compare.hidden ? 'machine' : null) }, 'Before / after')),
+      id === lab.machine ? el('button.lab', { type: 'button', 'aria-pressed': 'false', title: lab.title, onclick: () => on.lab() }, 'Experiment') : '', now),
       el('div.row', {}, play, el('div.sliders', {},
         slider('Cut away', state.cut, (v) => (v < 0.02 ? 'closed' : v <= 0.5 ? `${Math.round(v * 200)}% open` : `${Math.round(v * 200 - 100)}% spread`), (v) => { state.cut = v; }),
         data.slowMotion.pace ? slider('Pace', Math.log(slowest * state.speed) / span, (v) => `${(Math.exp(v * span) / slowest).toFixed(1)}×`, (v) => { state.speed = Math.exp(v * span) / slowest; }) : slider('Slow motion', Math.log(slowest * state.speed) / span, (v) => slowText(toSpeed(v)), (v) => { state.speed = toSpeed(v); }),
@@ -485,6 +491,9 @@ export function createUI({ root, mill, settings, on }) {
     refresh: () => { if (cur) showTab(tab); },
     get finding() { return finding(); },
     foundPart: (id) => quiz.clicked(id),
+    get inLab() { return !!cur && tab === 'lab'; },
+    openLab() { fold(false); showTab('lab'); },
+    closeLab() { showTab(tour ? 'tour' : 'about'); },
     openQuiz() { fold(false); showTab('quiz'); title.focus({ preventScroll: true }); },
     // stay: keep the tab that is open, for the quiz
     setPart(id, stay) { part = id; if (cur && !stay) { if (id && innerWidth <= 760) fold(false); showTab('parts'); } },

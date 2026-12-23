@@ -6,6 +6,7 @@ import { createControls } from './core/controls.js';
 import { createUI, loadSettings } from './core/ui.js';
 import { createTour } from './core/tour.js';
 import { describeCompare } from './core/compare.js';
+import { lab } from './core/experiment.js';
 
 const MACHINES = {
   blowroom: { code: () => import('./machines/blowroom.js'), data: () => import('./data/blowroom.json') },
@@ -85,7 +86,7 @@ async function openMachine(id, byTour = false) {
   b.inner.update(0, { ...state, process: settings.process });
   controls.setMode('orbit');
   world.focus(info[id]);
-  ui.openMachine({ id, data: b.data, calc: b.mod.calculated(b.data.model), state, views: Object.keys(b.inner.views), viewParts: b.inner.viewParts });
+  ui.openMachine({ id, data: b.data, calc: b.mod.calculated(b.data.model), state, views: Object.keys(b.inner.views), viewParts: b.inner.viewParts, figures: b.mod.figures });
   ui.setMode('orbit');
   world.setFree(ui.free());
   showTags(false);
@@ -124,6 +125,17 @@ async function compare(what) {
   }
   ui.setCompare(what && describeCompare(what, open.id, settings.process, built));
   ui.setView(what ? 'compare' : open.view);
+}
+
+// ---------- experiment ----------
+async function openLab() {
+  if (open && ui.inLab) return ui.closeLab();
+  setAuto(false);
+  if (open?.id !== lab.machine) { await ready[lab.machine]; await openMachine(lab.machine); }
+  if (open?.id !== lab.machine) return;
+  select(null, false, true);
+  goView(lab.view);
+  ui.openLab();
 }
 
 function goView(name) {
@@ -304,6 +316,7 @@ function nearest() {
 window.addEventListener('keydown', (e) => {
   if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Escape' && open) { if (comparing) compare(null); else closeMachine(); }
+  if (e.code === 'KeyX') openLab();
   if (e.code === 'KeyC' && open) compare(comparing ? null : 'machine');
   if (e.code === 'KeyE' && !open) { const m = nearest(); if (m && built[m.id]) openMachine(m.id); }
   if (e.code === 'KeyL') ui.toggleNames();
@@ -329,6 +342,8 @@ const ui = createUI({
     tourStep,
     auto: () => setAuto(!tour.auto),
     compare,
+    lab: openLab,
+    trial: (t) => { if (open) open.state.trial = t; },
     quizView: (view) => { setAuto(false); select(null, false, true); if (view) goView(view); },
     quizShow: (part, view) => { setAuto(false); select(part, false, true); goView(view ?? open.inner.partView[part]); },
     quizNext: async (id) => { await openMachine(id); if (open?.id === id) ui.openQuiz(); },

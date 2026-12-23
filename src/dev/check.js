@@ -111,6 +111,32 @@ export async function auditQuiz() {
   return { count, bad, share };
 }
 
+// The experiment: every setting gives sane numbers, each result moves the right way, and every goal can be reached
+export async function auditLab() {
+  const { lab, spin, standard } = await import('/src/core/experiment.js'), { mod, data } = window.mill.built.ringframe, bad = [], std = standard(data.model), S = Object.fromEntries(lab.sliders.map((s) => [s.id, s]));
+  const at = (set, route = 'combed') => spin(data.model, mod.figures, { ...std, ...set }, route), s = at({});
+  const steps = (id, n = 24) => Array.from({ length: n + 1 }, (_, i) => S[id].min + ((S[id].max - S[id].min) * i) / n), check = (ok, t) => { if (!ok) bad.push(t); };
+  const rises = (id, of, route) => { const v = steps(id).map((x) => at({ [id]: x }, route)).filter((r) => r.can).map(of); return v.every((x, i) => !i || x > v[i - 1]); };
+  let n = 0;
+  for (const route of ['combed', 'carded']) {
+    for (const d of steps('draft')) for (const t of steps('twist', 12)) for (const v of steps('speed', 12)) { const r = at({ draft: d, twist: t, speed: v }, route); n++; if (![r.load, r.tenacity, r.breaks, r.output, r.twist, r.fibres].every((x) => Number.isFinite(x) && x > 0)) bad.push(`bad number at ${d}, ${t}, ${v}`); }
+    check(rises('draft', (r) => -r.load, route), `${route}: finer yarn must carry less`);
+    check(rises('draft', (r) => r.breaks, route), `${route}: finer yarn must break more`);
+    check(rises('speed', (r) => r.breaks, route), `${route}: faster must break more`);
+    check(rises('speed', (r) => r.output, route), `${route}: faster must make more`);
+    check(rises('twist', (r) => -r.output, route), `${route}: more twist must make less`);
+  }
+  const peak = steps('twist', 32).reduce((a, t) => (at({ twist: t }).load > at({ twist: a }).load ? t : a));
+  check(Math.abs(peak - lab.model.bestTwist) < 0.11, `strongest twist is ${peak}`);
+  check(at({}, 'carded').load < s.load && at({}, 'carded').breaks > s.breaks, 'carded must be weaker and break more');
+  for (const g of lab.goals) {
+    const d = (g.test.ne[0] + g.test.ne[1]) / 2 / data.model.rovingNe;
+    check(steps('twist', 32).some((t) => steps('speed', 80).some((v) => { const r = at({ draft: d, twist: t, speed: v }); return r.can && !(g.test.breaksMax && r.breaks / s.breaks > g.test.breaksMax) && !(g.test.outputMin && r.output / s.output < g.test.outputMin); })), `cannot be reached: ${g.text}`);
+  }
+  for (const x of lab.numbers) for (const k of [x.source, x.source2]) if (k) check(lab.sources[k], `no source ${k}`);
+  return { settings: n, bad };
+}
+
 // All views of one machine on one page. pose: state to use for a view, e.g. { combing: { scrub: 0.2 } }
 export async function sheet(id, pose = {}, seconds = 2.5) {
   const { mill } = window, T = mill.THREE, R = mill.renderer;
