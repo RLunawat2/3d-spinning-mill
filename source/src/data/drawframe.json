@@ -1,0 +1,109 @@
+{
+  "name": "Draw frame",
+  "basis": "Modelled on the current Rieter RSB-D 55 autoleveller",
+  "slowMotion": { "slowest": 1500, "fastest": 30, "start": 150 },
+  "controls": [
+    { "id": "uneven", "type": "slider", "label": "Unevenness fed in", "unit": "", "start": 0.6 },
+    { "id": "can", "type": "slider", "label": "Sliver can", "unit": "full", "start": 0.5 },
+    { "id": "level", "type": "toggle", "label": "Autoleveller on", "start": true }
+  ],
+  "speedNotes": [
+    "All rollers and slivers are slowed by the same amount, so their speed ratios are correct.",
+    "Watch the back and middle rollers while the autoleveller is on. They slow down for a thick place and speed up for a thin one. The front roller never changes.",
+    "The thick and thin places are made larger and closer together than in real sliver, so you can see them."
+  ],
+  "trace": { "in": "Thickness coming in", "out": "Thickness going out" },
+  "status": { "off": "Leveller off: faults pass through", "thick": "Thick place: feed slows down", "thin": "Thin place: feed speeds up", "even": "Feed at normal speed" },
+  "panel": {
+    "purpose": "Makes the sliver even. It lays eight slivers together, draws them out to the weight of one, and corrects what is still uneven.",
+    "input": "Eight cans of sliver, from the card or from the comber.",
+    "output": "One even sliver with straighter fibres, coiled in a can.",
+    "principle": [
+      "Doubling: eight slivers are laid side by side. A thick place in one usually meets normal or thin places in the others, so the errors partly cancel.",
+      "Drafting: three bottom rollers with four top rollers turn at rising speeds. The bundle is drawn out eight times, and the fibres slide past each other and straighten.",
+      "Levelling: before drafting, two measuring rollers feel how thick the bundle is. When that piece reaches the rollers, the feed side slows down for a thick place or speeds up for a thin one."
+    ],
+    "settings": [
+      "Total draft: with eight slivers in and the same weight out, it is eight.",
+      "Break draft: a small first draft that loosens the bundle for the main draft.",
+      "Roller spacing: set to suit the longest fibres.",
+      "Depth of the pressure bar: more depth holds short fibres better.",
+      "Levelling point: the exact moment to correct. If it is wrong, the machine corrects the wrong piece."
+    ],
+    "defects": [
+      { "name": "Long thick and thin places", "cause": "A sliver has run out or broken, or the autoleveller is set wrongly." },
+      { "name": "Regular waves in the sliver", "cause": "Drafting waves: short fibres float between the rollers because the spacing or pressure is wrong." },
+      { "name": "A fault that repeats at a fixed length", "cause": "A worn or off-centre roller, once every turn." },
+      { "name": "Fibres wrapped round a roller", "cause": "Sticky cotton, damaged roller covers or wrong humidity." }
+    ],
+    "waste": "Very little: fluff and dust go to the suction. Broken sliver is clean, and goes back to the blowroom. No percentage is shown because none was found in the lookups."
+  },
+  "variants": {
+    "carded": "Carded route: this is where card sliver is evened out and its fibres are straightened. Mills often use two passages of draw frames; one is shown.",
+    "combed": "Combed route: the comber joins its web in overlapping pieces, which leaves a regular wave in the sliver. This machine evens it out."
+  },
+  "model": { "doublings": 8, "feedKtex": 5, "sliverKtex": 5, "deliveryMpm": 700, "breakDraft": 1.2 },
+  "numbers": [
+    { "label": "Delivery speed", "value": "up to 1,200 m/min", "status": "sourced", "source": "page", "note": "700 m/min is used here." },
+    { "label": "Slivers laid together", "value": "up to 8", "status": "sourced", "source": "page", "note": "The brochure lists up to 12 with a larger creel. Eight are used here." },
+    { "label": "Weight fed in", "value": "12–50 ktex", "status": "sourced", "source": "page" },
+    { "label": "Weight fed in here", "calc": "feed", "status": "calculated", "note": "8 slivers of 5 ktex." },
+    { "label": "Draft", "value": "4.0–11.6", "status": "sourced", "source": "page" },
+    { "label": "Draft used here", "calc": "draft", "status": "calculated", "note": "Weight in ÷ weight out." },
+    { "label": "Break draft", "value": "1.2", "status": "assumed" },
+    { "label": "Main draft used here", "calc": "main", "status": "calculated", "note": "Total draft ÷ break draft." },
+    { "label": "Sliver delivered", "value": "1.25–7 ktex", "status": "sourced", "source": "page", "note": "5 ktex is used here." },
+    { "label": "Feed speed", "calc": "into", "status": "calculated", "note": "Delivery speed ÷ draft." },
+    { "label": "Output at full running", "calc": "kg", "status": "calculated", "note": "700 m/min × 5 g per metre, without stops." },
+    { "label": "Drafting system", "value": "4 over 3, spring loaded, with pressure bar", "status": "sourced", "source": "brochure" },
+    { "label": "Drive", "value": "two servo motors for the drafting system", "status": "sourced", "source": "brochure", "note": "Page 12." },
+    { "label": "Measuring", "value": "tongue-and-groove rollers", "status": "sourced", "source": "brochure", "note": "Page 23." },
+    { "label": "Creel for 8 cans of 1,000 mm", "value": "4,750 mm long", "status": "sourced", "source": "brochure", "note": "Page 30 drawing." },
+    { "label": "Effect of doubling alone", "calc": "even", "status": "calculated", "note": "1 ÷ √8, if the errors in the slivers are random." },
+    { "label": "Front roller speed", "calc": "front", "status": "calculated", "note": "With an assumed 40 mm roller." },
+    { "label": "Roller diameters", "value": "bottom 40, 30 and 30 mm, top 38 mm", "status": "sourced", "source": "tl", "note": "Given for an older Rieter draw frame, not the RSB-D 55." }
+  ],
+  "sources": {
+    "page": { "title": "Rieter draw frame RSB-D 55, technical specifications", "url": "https://www.rieter.com/products/systems/spinning-preparation/draw-frame-rsb-dsb-d-55" },
+    "brochure": { "title": "Rieter draw frames brochure 3690-v2", "url": "https://www.rieter.com/fileadmin/user_upload/products/documents/systems/spinning-preparation/rieter-draw-frames-brochure-3690-v2-100158-en.pdf" },
+    "tl": { "title": "Textile Learner: machines of cotton yarn manufacturing", "url": "https://textilelearner.net/machines-of-cotton-yarn-manufacturing/" }
+  },
+  "sourceNote": "These figures were read directly from the pages and the brochure linked here.",
+  "simplified": [
+    "Thick and thin places are exaggerated, and so is the lift of the measuring roller.",
+    "The autoleveller here corrects perfectly. A real one leaves a small error.",
+    "Only a few of the fibres are shown, and thicker than life.",
+    "Roller spacing, angles, covers and the shape of the can changer are assumed.",
+    "The spreader before the rollers and the display of the two curves are drawn to explain, not copied from the machine.",
+    "What goes wrong, and why, is general textile knowledge and was not checked against a source."
+  ],
+  "parts": {
+    "creel": { "name": "Cans and creel", "job": "Eight cans stand under a frame that leads their slivers to the machine.", "fault": "If one sliver runs out unnoticed, the output is an eighth too thin." },
+    "powerroll": { "name": "Driven lifting rollers", "job": "Turn with the machine and lift each sliver out of its can, so it is not stretched by its own weight.", "fault": "If they run too fast or slow, the slivers stretch or sag, which makes thin or thick places." },
+    "sliver": { "name": "Slivers", "job": "Eight soft ropes of fibre. Each has its own thick and thin places.", "fault": "A bad splice or a split sliver shows up as a fault many metres long." },
+    "scan": { "name": "Measuring rollers", "job": "All eight slivers are squeezed into a groove by a tongue. The tongue rides up on a thick place and drops on a thin one, and that movement is the measurement.", "fault": "Dirt in the groove reads as thick sliver, so the machine makes thin sliver by mistake." },
+    "trace": { "name": "Thickness curves", "job": "Shows the thickness coming in and going out. Switch the autoleveller off to see the lower curve follow the upper one.", "fault": "On a real machine, a drifting curve warns the operator before bad sliver is made." },
+    "servo": { "name": "Two servo motors", "job": "One drives the front roller at a steady speed. The other drives the feed side and changes speed many times a second.", "fault": "If the feed motor reacts late, the correction lands on the wrong piece of sliver." },
+    "back": { "name": "Back roller", "job": "Feeds the bundle in at the slowest speed, set by the autoleveller.", "fault": "If it slips, the measurement and the correction no longer match." },
+    "middle": { "name": "Middle roller", "job": "Turns slightly faster than the back roller, to loosen the bundle before the main draft.", "fault": "Wrong spacing here gives drafting waves." },
+    "front": { "name": "Front roller", "job": "Turns fastest, always at the same speed. The main draft happens just before it.", "fault": "Wear or a flat spot repeats as a fault every turn." },
+    "toprolls": { "name": "Four top rollers", "job": "Rubber-covered rollers that press the fibres on the steel ones. The fourth bends the web down towards the funnel, so it does not flutter at high speed.", "fault": "Worn covers let fibres slip or wrap round." },
+    "bar": { "name": "Pressure bar", "job": "Pushes the fibres slightly off their straight path in the main draft. That holds back the short fibres, which would otherwise float.", "fault": "Not deep enough: drafting waves. Too deep: the web tears." },
+    "arm": { "name": "Weighting arms", "job": "Press the top rollers down with springs, and lift off for cleaning.", "fault": "Uneven pressure makes one edge of the web thinner." },
+    "suction": { "name": "Suction and cleaning lips", "job": "Lips wipe the top rollers and the air stream takes away fluff and dust.", "fault": "If fluff builds up, it drops into the sliver as a lump." },
+    "web": { "name": "Web", "job": "The drawn fibres leave the front roller as a thin, fast sheet.", "fault": "Fluttering edges leave fibres behind and make the sliver hairy." },
+    "funnel": { "name": "Web funnel", "job": "Gathers the sheet into a round sliver.", "fault": "Too narrow, it blocks. Too wide, the sliver is loose and frays." },
+    "calender": { "name": "Calender discs", "job": "Squeeze and pull the sliver through the funnel. A sensor here checks the finished sliver and stops the machine if it is out of limits.", "fault": "If they slip, the sliver bunches up in the funnel." },
+    "coiler": { "name": "Coiler", "job": "Lays the sliver in loops in the turning can.", "fault": "A dirty tube scrapes the sliver and leaves fluff in the can." },
+    "can": { "name": "Delivery can", "job": "Carries the finished sliver to the speed frame.", "fault": "Overfilled cans rub and stretch the top layers." },
+    "changer": { "name": "Can changer", "job": "Holds the next empty can and swaps it in automatically.", "fault": "If the sliver is not parted cleanly, its end is lost and has to be found by hand." }
+  },
+  "views": { "section": "Whole machine", "creel": "Creel", "leveller": "Autoleveller", "drafting": "Drafting", "delivery": "Web to sliver", "coiler": "Coiler" },
+  "quiz": [
+    { "ask": "Why are eight slivers fed in together?", "options": [ "Their thick and thin places partly cancel out", "To make the sliver eight times heavier", "So that the machine can run more slowly" ], "why": "A thick place in one sliver usually meets normal or thin places in the others.", "show": "sliver", "figure": "Effect of doubling alone" },
+    { "ask": "Eight slivers go in and one of the same weight comes out. What is the total draft?", "options": [ "Eight", "One", "Two" ], "why": "Eight times the weight goes in, so the bundle must be drawn out eight times.", "show": "front", "figure": "Draft used here" },
+    { "ask": "Click the part that feels how thick the bundle is.", "find": "scan", "view": "leveller", "why": "The tongue rides up on a thick place and drops on a thin one. The autoleveller uses that movement to correct the feed." },
+    { "ask": "A thick place reaches the rollers. What does the autoleveller do?", "options": [ "It slows the feed down", "It speeds the feed up", "It cuts the sliver" ], "why": "With less fed in while the front roller keeps its speed, the thick place is drawn out more. For a thin place the feed speeds up.", "show": "servo" },
+    { "ask": "A fault repeats in the sliver at a fixed length. What should you check first?", "options": [ "A worn or off-centre roller", "The number of cans", "The light in the hall" ], "why": "A damaged roller leaves its mark once in every turn, so the fault comes back at the same distance each time.", "show": "toprolls" }
+  ]
+}

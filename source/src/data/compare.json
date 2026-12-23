@@ -1,0 +1,118 @@
+{
+  "note": "Drawn to explain, not measured: only a few fibres, larger than life, and each close-up is enlarged by a different amount. In the lower strips, thickness follows the weight per metre; how tightly the fibres are packed is left out.",
+  "basis": "No figures are typed here. 'figure' names a label in that machine's own JSON and 'weight' a value in a machine's 'model'. The amounts of trash, neps and short fibre in 'draw' are illustrative. The wording is general textile knowledge, not checked against a source.",
+  "marks": {
+    "trash": "Trash: bits of leaf, seed and stalk",
+    "neps": "Nep: a tiny knot of fibre",
+    "short": "Short fibre",
+    "damp": "Moisture"
+  },
+  "states": {
+    "bale": { "name": "Cotton pressed in a bale", "strip": "No strand yet", "draw": { "kind": "mass", "trash": 26, "neps": 9, "short": 0.2 } },
+    "flakes": { "name": "Small, clean flakes", "strip": "No strand yet", "draw": { "kind": "tufts", "trash": 5, "neps": 9, "short": 0.2 } },
+    "cardSliver": { "name": "Card sliver", "weight": ["card", "sliverKtex"], "draw": { "kind": "strand", "half": 27, "order": 0.55, "uneven": 0.2, "trash": 1, "neps": 4, "short": 0.2, "hair": 26 } },
+    "cardSlivers": { "name": "Many card slivers", "weight": ["card", "sliverKtex"], "each": true, "draw": { "kind": "strand", "count": 6, "half": 5.6, "order": 0.86, "uneven": 0.2, "trash": 1, "neps": 5, "short": 0.2, "hair": 4 } },
+    "lap": { "name": "Lap sheet", "weight": ["lapformer", "battGm"], "strip": "A flat sheet, too wide for this scale", "draw": { "kind": "strand", "flat": true, "half": 43, "order": 0.75, "uneven": 0.02, "trash": 1, "neps": 5, "short": 0.2, "hair": 8 } },
+    "combedSliver": { "name": "Combed sliver", "weight": ["comber", "sliverKtex"], "draw": { "kind": "strand", "half": 27, "order": 0.88, "uneven": 0.13, "wave": true, "neps": 1, "short": 0.05, "hair": 8 } },
+    "eightCombed": { "name": "Eight combed slivers", "weight": ["comber", "sliverKtex"], "each": true, "draw": { "kind": "strand", "count": 8, "half": 4.6, "order": 0.92, "uneven": 0.2, "wave": true, "neps": 1, "short": 0.05, "hair": 2 } },
+    "eightCarded": { "name": "Eight card slivers", "weight": ["card", "sliverKtex"], "each": true, "draw": { "kind": "strand", "count": 8, "half": 4.3, "order": 0.86, "uneven": 0.24, "trash": 1, "neps": 4, "short": 0.2, "hair": 3 } },
+    "drawnSliver": { "name": "Draw frame sliver", "weight": ["drawframe", "sliverKtex"], "draw": { "kind": "strand", "half": 27, "order": 0.95, "uneven": 0.02, "neps": 1, "short": 0.05, "hair": 6, "carded": { "order": 0.9, "neps": 4, "short": 0.2, "hair": 14 } } },
+    "roving": { "name": "Roving", "weight": ["speedframe", "rovingNe"], "draw": { "kind": "strand", "half": 19, "order": 0.96, "uneven": 0.05, "twist": 0.2, "neps": 1, "short": 0.05, "hair": 10, "carded": { "neps": 3, "short": 0.2, "hair": 20 } } },
+    "yarn": { "name": "30s Ne yarn", "weight": ["ringframe", "countNe"], "draw": { "kind": "strand", "half": 13, "order": 0.98, "uneven": 0.08, "twist": 0.5, "neps": 1, "short": 0.05, "hair": 16, "carded": { "uneven": 0.13, "neps": 3, "short": 0.2, "hair": 34 } } },
+    "faultyYarn": { "name": "Yarn from the cop, with a fault", "weight": ["ringframe", "countNe"], "draw": { "kind": "strand", "half": 13, "order": 0.98, "uneven": 0.08, "twist": 0.5, "neps": 1, "short": 0.05, "hair": 16, "label": "Thick place", "bump": 0.95, "carded": { "uneven": 0.13, "neps": 3, "short": 0.2, "hair": 34 } } },
+    "clearedYarn": { "name": "Yarn on the cone, spliced", "weight": ["autoconer", "countNe"], "draw": { "kind": "strand", "half": 13, "order": 0.98, "uneven": 0.08, "twist": 0.5, "neps": 1, "short": 0.05, "hair": 16, "label": "Splice", "bump": 0.14, "fuzz": 26, "carded": { "uneven": 0.13, "neps": 3, "short": 0.2, "hair": 34 } } },
+    "dryYarn": { "name": "Dry yarn on a cone", "weight": ["ringframe", "countNe"], "draw": { "kind": "strand", "half": 13, "order": 0.98, "uneven": 0.08, "twist": 0.5, "neps": 1, "short": 0.05, "hair": 16, "damp": 12, "carded": { "uneven": 0.13, "neps": 3, "short": 0.2, "hair": 34 } } },
+    "moistYarn": { "name": "Conditioned yarn on a cone", "weight": ["ringframe", "countNe"], "draw": { "kind": "strand", "half": 13, "order": 0.98, "uneven": 0.08, "twist": 0.5, "neps": 1, "short": 0.05, "hair": 16, "damp": 17, "carded": { "uneven": 0.13, "neps": 3, "short": 0.2, "hair": 34 } } }
+  },
+  "machines": {
+    "blowroom": {
+      "before": "bale", "after": "flakes",
+      "changes": [
+        { "what": "Size", "text": "Pressed lumps are opened into small flakes, so the card can reach every fibre." },
+        { "what": "Trash", "text": "Much of the leaf, seed and dust falls out through the grid bars.", "figure": "Cleaning efficiency, UNIclean B 12 and B 15" },
+        { "what": "Mix", "text": "Every flake now lies next to cotton from other bales." }
+      ],
+      "same": "The fibres are still tangled and point in every direction."
+    },
+    "card": {
+      "before": "flakes", "after": "cardSliver",
+      "changes": [
+        { "what": "Separation", "text": "Flakes are taken apart into single fibres." },
+        { "what": "Order", "text": "The fibres now lie roughly along the strand, though many are still bent or hooked." },
+        { "what": "Form", "text": "Loose flakes have become one long, soft rope that can be coiled in a can.", "figure": "Sliver weight" }
+      ],
+      "same": "Some neps and most of the short fibre are still there, and so are thick and thin places."
+    },
+    "lapformer": {
+      "before": "cardSlivers", "after": "lap",
+      "changes": [
+        { "what": "Shape", "text": "Many round slivers have become one flat, even sheet that the comber can grip.", "figure": "Slivers laid together" },
+        { "what": "Order", "text": "A small draft has straightened the fibres, so the comb will lose fewer good ones." }
+      ],
+      "same": "Nothing has been taken out. The short fibre and neps go on to the comber."
+    },
+    "comber": {
+      "before": "lap", "after": "combedSliver",
+      "changes": [
+        { "what": "Short fibre", "text": "Much of it has been combed out and leaves as noil.", "figure": "Noil" },
+        { "what": "Neps", "text": "The needles hold back many of the neps that the card left." },
+        { "what": "Order", "text": "The long fibres lie straight and close together, so the sliver looks smoother and shinier." }
+      ],
+      "same": "It is not even yet. The web is joined from overlapping pieces, which leaves a regular wave."
+    },
+    "drawframe": {
+      "before": { "combed": "eightCombed", "carded": "eightCarded" }, "after": "drawnSliver",
+      "changes": [
+        { "what": "Evenness", "text": "Thick and thin places in eight slivers partly cancel out. The autoleveller corrects the rest.", "figure": "Effect of doubling alone" },
+        { "what": "Order", "text": "The fibres slid past each other between the rollers and now lie straighter." },
+        { "what": "Number", "text": "Eight slivers have been drawn out into one.", "figure": "Draft used here" }
+      ],
+      "same": "There is no twist yet, so the sliver still pulls apart easily."
+    },
+    "speedframe": {
+      "before": "drawnSliver", "after": "roving",
+      "changes": [
+        { "what": "Thickness", "text": "The strand is much thinner than the sliver.", "figure": "Draft used here" },
+        { "what": "Twist", "text": "It has its first twist: just enough to hold it together.", "figure": "Twist used here" },
+        { "what": "Package", "text": "It comes out wound on a bobbin instead of coiled in a can." }
+      ],
+      "same": "It is not yarn yet. The fibres must still be able to slide apart in the ring frame."
+    },
+    "ringframe": {
+      "before": "roving", "after": "yarn",
+      "changes": [
+        { "what": "Thickness", "text": "The strand has reached its final fineness.", "figure": "Total draft" },
+        { "what": "Twist", "text": "Strong twist presses the fibres together, so they can no longer slide apart.", "figure": "Twist" },
+        { "what": "Strength", "text": "For the first time the strand can carry a real load. It is now yarn." }
+      ],
+      "same": "Small faults are still in the yarn, and each cop holds only a short length."
+    },
+    "autoconer": {
+      "before": "faultyYarn", "after": "clearedYarn",
+      "changes": [
+        { "what": "Faults", "text": "Thick places that are too large are cut out, and the two ends are spliced.", "figure": "When a splice is made" },
+        { "what": "Package", "text": "The yarn of many small cops is now on one large cone.", "figure": "Cops on a 2 kg cone" }
+      ],
+      "same": "Fineness and twist do not change. Small faults below the clearer's limit stay in."
+    },
+    "packing": {
+      "before": "dryYarn", "after": "moistYarn",
+      "changes": [
+        { "what": "Moisture", "text": "Mild steam has put back the moisture that was lost in the warm rooms.", "figure": "Moisture before and after" },
+        { "what": "Weight", "text": "The cones weigh slightly more, because of the water they took up.", "figure": "Weight gained" },
+        { "what": "Twist", "text": "The twist is calmer, so the yarn curls up less." }
+      ],
+      "same": "The yarn looks the same. You could not see this difference, so the drops here are only a sign for it."
+    }
+  },
+  "mill": {
+    "before": "bale", "after": "yarn",
+    "changes": [
+      { "what": "Fineness", "text": "A solid block of cotton has been drawn out into a long, fine yarn." },
+      { "what": "Order", "text": "Tangled fibres now lie side by side along the yarn." },
+      { "what": "Cleanness", "text": "Almost all the trash is gone, and there are fewer neps.", "combed": "The comber has also taken out much of the short fibre.", "carded": "Without a comber, much of the short fibre is still there." },
+      { "what": "Strength", "text": "Twist holds the fibres together. In the bale only pressure did." }
+    ],
+    "same": "The fibres themselves. The machines clean, sort and arrange them, but none of them makes a new one."
+  }
+}

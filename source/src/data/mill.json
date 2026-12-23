@@ -1,0 +1,24 @@
+{
+  "title": "Cotton Spinning Mill",
+  "subtitle": "30s Ne ring-spun cotton, ginned bale to cone",
+  "note": "One machine of each kind is shown. A real mill has many cards and ring frames for each blowroom line, and a different layout.",
+  "builtStage": 4,
+  "room": { "width": 78, "depth": 28, "height": 5.6 },
+  "routes": {
+    "carded": [[-31, 3.2], [-31, -6.5], [-3, -6.5], [-3, -2.9], [17.2, -2.9], [17.2, -6.5], [32.5, -6.5], [32.5, 6], [-19.6, 6]],
+    "combed": [[-31, 3.2], [-31, -6.5], [32.5, -6.5], [32.5, 6], [-19.6, 6]]
+  },
+  "baleStore": { "name": "Bale store", "pos": [-31, 6], "size": [7, 2.9, 4.4] },
+  "combedOnly": ["lapformer", "comber"],
+  "machines": [
+    { "id": "blowroom", "name": "Blowroom", "stage": 2, "pos": [-24, -6.5], "size": [24.2, 4.6, 5.4], "job": "Opens the bales, cleans the cotton and mixes it." },
+    { "id": "card", "name": "Card", "stage": 2, "pos": [-7, -6.5], "size": [6.4, 3.7, 2.6], "job": "Separates the tufts into single fibres and forms a sliver." },
+    { "id": "lapformer", "name": "Lap former", "stage": 3, "pos": [1.9, -6.5], "size": [7.7, 2.6, 3.9], "job": "Turns slivers into a lap to feed the comber. Combed route only." },
+    { "id": "comber", "name": "Comber", "stage": 3, "pos": [11.6, -6.5], "size": [8.2, 1.65, 2.1], "job": "Combs out short fibres and neps. Combed route only." },
+    { "id": "drawframe", "name": "Draw frame", "stage": 3, "pos": [23.2, -6.5], "size": [8.6, 2.1, 2.3], "job": "Combines slivers and draws them out to even them and straighten the fibres." },
+    { "id": "speedframe", "name": "Speed frame", "stage": 4, "pos": [25, 6.6], "size": [6.6, 2.3, 5.1], "job": "Draws the sliver into roving and adds a little twist." },
+    { "id": "ringframe", "name": "Ring frame", "stage": 1, "pos": [13, 6], "size": [8.4, 2.1, 1.1], "job": "Draws the roving to its final fineness, twists it into yarn and winds it on a cop." },
+    { "id": "autoconer", "name": "Autoconer", "stage": 4, "pos": [2, 6], "size": [8.8, 2.4, 1.7], "job": "Clears yarn faults, splices the ends and winds many cops onto one cone." },
+    { "id": "packing", "name": "Conditioning and packing", "stage": 4, "pos": [-12.6, 6.2], "size": [11.4, 2.7, 4.6], "job": "Restores moisture to the yarn, then packs the cones." }
+  ]
+}

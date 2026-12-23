@@ -1,0 +1,116 @@
+{
+  "name": "Comber",
+  "basis": "Modelled on the current Rieter E 90",
+  "slowMotion": { "slowest": 400, "fastest": 8, "start": 45 },
+  "controls": [
+    { "id": "noil", "type": "slider", "label": "Noil setting", "unit": "", "start": 0.5 },
+    { "id": "lap", "type": "slider", "label": "Lap left", "unit": "", "start": 0.7 },
+    { "id": "scrub", "type": "slider", "label": "Cycle by hand", "unit": "", "start": 0.2, "pauses": true }
+  ],
+  "speedNotes": [
+    "Nippers, combs and rollers are slowed by the same amount, so they stay in step. Move the slider for the cycle by hand to stop the machine and go through one cycle at your own pace.",
+    "* The brush speed is assumed. The noil in the duct drifts at a pace chosen for viewing."
+  ],
+  "status": {
+    "comb": "Nippers shut: circular comb works",
+    "swing": "Nippers swing forward",
+    "back": "Detaching rollers turn back",
+    "detach": "Fibres pulled through the top comb",
+    "close": "Nippers swing back and shut"
+  },
+  "panel": {
+    "purpose": "Combs out short fibres, neps and the last trash, and lays the long fibres straight. The yarn becomes finer, smoother and stronger. Used on the combed route only.",
+    "input": "Eight laps from the lap former, one for each combing head.",
+    "output": "One combed sliver in a can, and noil: the short fibre that was combed out.",
+    "principle": [
+      "Hold: the nippers close and grip the sheet. A fringe of fibres hangs out in front.",
+      "Comb the front: the teeth of the circular comb pass through the fringe. Any fibre too short to be held by the nippers is carried away.",
+      "Bring back: the nippers open and swing forward, while the detaching rollers turn back and return the end of the web already made.",
+      "Join and pull: the new fringe is laid on that end. The rollers turn forward and pull the fibres out, and their tail ends slide through the top comb.",
+      "Clean: a fast brush takes the short fibres off the circular comb, and suction carries them away.",
+      "Together: the slivers of all eight heads are drawn out to one."
+    ],
+    "settings": [
+      "Distance between nippers and detaching rollers: the main setting for noil. A longer distance takes out more.",
+      "Feed for each cycle: a longer feed gives more output, a shorter one combs better.",
+      "Feed while moving forward or back: feeding on the way back combs more thoroughly and gives more noil.",
+      "Depth of the top comb: deeper takes out more neps, but too deep disturbs the fibres."
+    ],
+    "defects": [
+      { "name": "Short fibres and neps left in the sliver", "cause": "Too little noil, or damaged needles." },
+      { "name": "A regular wave in the sliver", "cause": "Joining: each cycle lays one piece of web on the last. It grows worse if the detaching rollers are timed wrongly." },
+      { "name": "Holes in the web", "cause": "The nippers do not grip evenly, so clumps are torn out." },
+      { "name": "Good fibre in the noil", "cause": "The nippers grip too weakly, or the noil setting is higher than needed." }
+    ],
+    "waste": "Noil is 8 to 25% of the cotton fed in. It is short but clean, and is sold or used for rotor yarns and other products."
+  },
+  "variants": {
+    "carded": "Carded route: this machine is not used, so the short fibres and neps stay in the yarn.",
+    "combed": "Combed route: this is the machine that makes the difference. It takes out short fibre that would make the yarn weak and hairy."
+  },
+  "model": { "nipsPerMin": 500, "feedMm": 5.2, "battGm": 72, "sliverKtex": 5, "netMm": 27, "brushRpm": 1200 },
+  "numbers": [
+    { "label": "Cycles, called nips", "value": "up to 600 per minute", "status": "sourced", "source": "brochure", "note": "Page 19. 500 is used here." },
+    { "label": "Time for one cycle", "calc": "cycle", "status": "calculated" },
+    { "label": "Combing heads", "value": "8", "status": "sourced", "source": "brochure", "note": "Page 19, given as 8-fold doubling." },
+    { "label": "Weight of the sheet", "value": "64–80 g per metre", "status": "sourced", "source": "brochure", "note": "72 g is used here." },
+    { "label": "Lap", "value": "300 mm wide, up to 650 mm across and 25 kg", "status": "sourced", "source": "brochure", "note": "Without automatic lap change. 550 mm and 21 kg with it." },
+    { "label": "Feed for each cycle", "value": "4.3 to 5.9 mm, in six steps", "status": "sourced", "source": "brochure", "note": "5.2 mm is used here. The brochure prints no unit; millimetres are assumed." },
+    { "label": "Noil", "value": "8–25%", "status": "sourced", "source": "brochure" },
+    { "label": "Combed cotton from each head, each cycle", "calc": "perNip", "status": "calculated", "note": "Feed × sheet weight, less 16.5% noil." },
+    { "label": "Output", "value": "up to 100 kg/h", "status": "sourced", "source": "brochure" },
+    { "label": "Output with these settings", "calc": "kg", "status": "calculated", "note": "At 16.5% noil, without stops." },
+    { "label": "Drafting system", "value": "4 over 3 with pressure bar", "status": "sourced", "source": "brochure" },
+    { "label": "Draft", "value": "10.9–26", "status": "sourced", "source": "brochure" },
+    { "label": "Draft with these settings", "calc": "draft", "status": "calculated", "note": "Depends on the net movement of the detaching rollers, which is assumed below." },
+    { "label": "Sliver delivered", "value": "3–6 ktex", "status": "sourced", "source": "brochure", "note": "5 ktex is used here." },
+    { "label": "Sliver speed", "calc": "out", "status": "calculated" },
+    { "label": "Order of the cycle", "value": "comb, turn back, swing forward, pull through the top comb", "status": "sourced", "source": "nptel", "note": "The exact timing shown is assumed." },
+    { "label": "Net movement of the detaching rollers", "value": "27 mm for each cycle", "status": "assumed" },
+    { "label": "Circular comb", "value": "127 mm across, teeth over 112°", "status": "assumed" },
+    { "label": "Speed of the comb's teeth", "calc": "surface", "status": "calculated", "note": "With the assumed diameter. Real combs speed up and slow down within each turn." },
+    { "label": "Brush speed", "value": "1,200 rpm", "status": "assumed" },
+    { "label": "Machine length with 1,000 mm can", "value": "8,193 mm", "status": "sourced", "source": "brochure", "note": "Page 18." }
+  ],
+  "sources": {
+    "brochure": { "title": "Rieter comber E 90 brochure 3311-v3, May 2022", "url": "https://www.rieter.com/fileadmin/user_upload/products/documents/systems/spinning-preparation/rieter-e-90-comber-brochure-3311-v3-96652-en.pdf" },
+    "nptel": { "title": "NPTEL: gear train of the combing machine", "url": "https://archive.nptel.ac.in/content/storage2/courses/116102012/gear%20trains/epicyclic%20gear%20train%20on%20combing%20machine.htm" }
+  },
+  "sourceNote": "The machine figures were read directly from the maker's brochure. The order of the cycle comes from a search summary of a course page.",
+  "simplified": [
+    "The circular comb turns at a steady speed here. Real ones speed up and slow down within each turn.",
+    "The brochure does not show the inside of a combing head. The shapes and sizes of nippers, combs and rollers are assumed.",
+    "Teeth and needles are drawn larger and fewer than in life, and so are the fibres.",
+    "The noil slider moves the nippers' stopping point and sets the percentage directly. The link between the two is not calculated.",
+    "Automatic lap change and lap transport are left out.",
+    "What goes wrong, and why, is general textile knowledge and was not checked against a source."
+  ],
+  "parts": {
+    "lap": { "name": "Lap", "job": "A roll of cotton sheet. Each of the eight heads has its own.", "fault": "If the layers stick, thick lumps reach the nippers and break the needles." },
+    "laproll": { "name": "Lap rollers", "job": "Turn the lap very slowly, to feed the exact length needed.", "fault": "If a lap slips, its head gets too little cotton and the sliver is thin." },
+    "batt": { "name": "Sheet", "job": "Runs from the lap to the nippers with a little slack, because the nippers swing.", "fault": "Too tight, it stretches each time the nippers swing. Too loose, it folds." },
+    "feedroll": { "name": "Feed roller", "job": "Rides on the lower nipper and pushes a few millimetres of sheet forward in every cycle.", "fault": "Fluff on it makes the feed uneven across the width." },
+    "lowernip": { "name": "Lower nipper", "job": "The plate the sheet lies on. Its edge and the upper nipper grip the fibres.", "fault": "A nick in the edge lets fibres slip, and good fibre is lost as noil." },
+    "uppernip": { "name": "Upper nipper", "job": "A spring-loaded blade that comes down like a jaw and holds the sheet while the comb works.", "fault": "Weak springs let the comb tear out clumps." },
+    "comb": { "name": "Circular comb", "job": "Turns once for each cycle. Its toothed part passes through the fringe and combs out short fibres, neps and trash.", "fault": "Bent or blunt teeth leave neps in and break long fibres." },
+    "topcomb": { "name": "Top comb", "job": "A single row of needles that drops into the fibres while they are pulled forward. It cleans the tail ends, which the circular comb could not reach.", "fault": "If it is clogged or set too high, neps get through." },
+    "detach": { "name": "Detaching rollers", "job": "Two pairs that turn back a little and then forward further. They join each new fringe to the web and pull it out of the nippers.", "fault": "Wrong timing makes weak joins and a wavy sliver." },
+    "brush": { "name": "Brush", "job": "Turns fast below the circular comb and sweeps the short fibres out of its teeth.", "fault": "Worn bristles leave the comb full, so it stops cleaning." },
+    "duct": { "name": "Noil duct", "job": "Suction carries the noil away. It is collected and weighed.", "fault": "If it blocks, noil is dragged back into the web." },
+    "web": { "name": "Combed web", "job": "A thin sheet of clean, straight fibres. Look for the overlaps: each one is a cycle.", "fault": "Holes or thick bars show that the joins are poor." },
+    "trumpet": { "name": "Trumpet and draw-off discs", "job": "Gather the web of each head into a sliver and pull it to the table.", "fault": "If it blocks, that head stops delivering and one eighth is missing." },
+    "table": { "name": "Sliver table", "job": "The eight slivers run side by side to the drafting system.", "fault": "A rough table makes the slivers hairy." },
+    "draft": { "name": "Drafting system", "job": "Four top and three bottom rollers draw eight slivers out to one. Laying them together also evens out the joins.", "fault": "Wrong settings add drafting waves to the sliver." },
+    "sliver": { "name": "Combed sliver", "job": "The finished strand on its way to the coiler. It is smoother and shinier than card sliver.", "fault": "Combed fibres are so straight that they hold together weakly, so it stretches easily." },
+    "coiler": { "name": "Coiler", "job": "Lays the sliver in loops in the turning can.", "fault": "Tight or dirty tubes stretch the weak sliver." },
+    "can": { "name": "Can", "job": "Carries the combed sliver to the draw frame.", "fault": "Overfilling rubs the top layers." }
+  },
+  "views": { "section": "Whole machine", "head": "Combing head", "combing": "Nippers and comb", "detaching": "Detaching", "noil": "Noil", "table": "Webs to slivers", "drafting": "Drafting", "coiler": "Coiler" },
+  "quiz": [
+    { "ask": "What does the comber take out?", "options": [ "Short fibres and neps", "Long fibres", "Moisture" ], "why": "What it takes out is called noil. It is not lost: it is sold, or used for rotor yarns and other products.", "show": "duct", "figure": "Noil" },
+    { "ask": "Why does the circular comb not pull the long fibres out?", "options": [ "The nippers are holding them", "It turns too slowly", "Its teeth are too soft" ], "why": "Any fibre too short to be held by the nippers is carried away by the comb. The long ones are gripped and stay.", "show": "uppernip" },
+    { "ask": "Click the part that cleans the tail ends of the fibres while they are pulled forward.", "find": "topcomb", "view": "detaching", "why": "The circular comb cannot reach the tail ends, because the nippers hold them. The top comb drops in and cleans them as they slide through." },
+    { "ask": "Why do the detaching rollers turn back a little in every cycle?", "options": [ "To bring back the end of the web, so the new fringe can be laid on it", "To clean themselves", "To let the lap cool down" ], "why": "Each new fringe overlaps the one before. Then the rollers turn forward and pull it out.", "show": "detach", "figure": "Time for one cycle" },
+    { "ask": "Combed sliver has a regular wave of thick and thin places. Where does it come from?", "options": [ "From joining the web piece by piece", "From dirt in the can", "From the brush" ], "why": "Each cycle lays one piece of web on the last. The draw frame, which comes next, evens this out.", "show": "web" }
+  ]
+}
