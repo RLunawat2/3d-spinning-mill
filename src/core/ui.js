@@ -66,9 +66,10 @@ export function createUI({ root, mill, settings, on }) {
   const menuBtn = iconButton('gear', 'gear', 'Settings and help', () => showMenu(menu.hidden));
   menuBtn.setAttribute('aria-expanded', 'false');
   document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !menuBtn.contains(e.target)) showMenu(false); });
+  const tourBtn = el('button', { type: 'button', 'aria-pressed': 'false', title: 'Follow the cotton from bale to cone, stop by stop', onclick: () => on.tour() }, 'Fibre tour');
   const bar = el('div.bar.card', {}, el('h1', {}, mill.title),
     el('div.step', {}, iconButton('', 'prev', 'Previous machine', () => stepBy(-1)), jump, iconButton('', 'next', 'Next machine', () => stepBy(1))),
-    el('span.fill'), process, mode, el('button.home', { type: 'button', onclick: () => on.overview() }, 'Whole mill'), menuBtn);
+    el('span.fill'), tourBtn, process, mode, el('button.home', { type: 'button', onclick: () => on.overview() }, 'Whole mill'), menuBtn);
 
   // ---------- settings ----------
   const apply = () => {
@@ -87,7 +88,7 @@ export function createUI({ root, mill, settings, on }) {
     el('dl', {}, ...[
       ['Orbit', 'Drag to turn, right-drag or two fingers to slide, scroll or pinch to zoom. Arrow keys, + and − do the same.'],
       ['Walk', 'W A S D or arrows to move and turn, drag to look, or use the buttons on screen.'],
-      ['E', 'Open the machine nearest you'], ['Esc', 'Close the machine'], ['Space', 'Run or pause'], ['L', 'Show or hide the names'],
+      ['E', 'Open the machine nearest you'], ['Esc', 'Close the machine'], ['Space', 'Run or pause'], ['L', 'Show or hide the names'], ['N, B', 'Fibre tour: next stop, back one stop'],
     ].flatMap(([k, t]) => [el('dt', {}, k), el('dd', {}, t)])),
     el('div.soft', {}, mill.note));
 
@@ -264,7 +265,7 @@ export function createUI({ root, mill, settings, on }) {
 
   // ---------- machine panel ----------
   const title = el('h2', { tabIndex: -1 }), basis = el('small'), body = el('div.scrolls', { tabIndex: 0 });
-  const tabs = segment('Panel section', [['about', 'About'], ['parts', 'Parts'], ['speeds', 'Speeds'], ['sources', 'Figures']], 'about', (v) => { fold(false); showTab(v); });
+  const tabs = segment('Panel section', [['tour', 'Tour'], ['about', 'About'], ['parts', 'Parts'], ['speeds', 'Speeds'], ['sources', 'Figures']], 'about', (v) => { fold(false); showTab(v); });
   const foldBtn = iconButton('', 'down', 'Fold the panel', () => fold(!document.body.classList.contains('min')));
   function fold(yes) {
     document.body.classList.toggle('min', yes);
@@ -274,13 +275,49 @@ export function createUI({ root, mill, settings, on }) {
     foldBtn.setAttribute('aria-label', t);
     foldBtn.setAttribute('aria-expanded', String(!yes));
   }
+  tabs.firstChild.hidden = true; // only during the tour
   const nav = el('nav', {}, tabs);
+  // Tour buttons stay below every tab, so the learner can read about a machine and then go on
+  const legs = el('div.legs', { role: 'group', 'aria-label': 'Machines on the tour' });
+  const tourBack = iconButton('', 'prev', 'Back one stop', () => on.tourStep(-1)), tourNext = el('button.go', { type: 'button', onclick: () => on.tourStep(1) });
+  const tourAuto = el('button', { type: 'button', 'aria-pressed': 'false', title: 'Go on by itself', onclick: () => on.auto() }, 'Auto'), tourCount = el('span.soft');
+  const foot = el('footer', { hidden: true }, legs, el('div', {}, tourBack, tourCount, tourAuto, tourNext));
   const panel = el('aside.panel.card', { hidden: true, 'aria-label': 'Machine details' },
-    el('header', {}, el('div', {}, title, basis), foldBtn, iconButton('', 'close', 'Close the machine', () => on.close())), nav, body);
+    el('header', {}, el('div', {}, title, basis), foldBtn, iconButton('', 'close', 'Close the machine', () => on.close())), nav, body, foot);
 
-  let cur = null, tab = 'about', part = null, speedRows = null;
+  let cur = null, tab = 'about', part = null, speedRows = null, tour = null, held = null;
   const list = (items) => el('ul', {}, ...items.map((t) => el('li', {}, ...[].concat(t))));
   const h = (t) => el('h3', {}, t);
+  const figure = (n, value, ...more) => el('div.num', {}, `${n.label} `, el(`span.badge.${n.status}`, {}, STATUS[n.status]), el('b', {}, value), n.note ? el('div.soft', {}, n.note) : null, ...more);
+  const weigh = (g) => `1 metre weighs ${g >= 1 ? Math.round(g) : g.toPrecision(2)} g`;
+
+  // t: what tour.describe() returns, or null when the tour ends
+  function setTour(t, auto) {
+    const was = tour;
+    tour = t;
+    tabs.firstChild.hidden = foot.hidden = !t;
+    tourBtn.setAttribute('aria-pressed', String(!!t));
+    if (!t) { if (was) tourBtn.textContent = was.n < was.total ? 'Resume tour' : 'Fibre tour'; if (cur && tab === 'tour') showTab('about'); return; }
+    tourBtn.textContent = 'End tour';
+    if (legs.children.length !== t.legs.length) legs.replaceChildren(...t.legs.map(() => el('button', { type: 'button' }, el('i'))));
+    t.legs.forEach((l, i) => {
+      const b = legs.children[i];
+      b.onclick = () => on.jump(l.id);
+      b.title = l.name;
+      b.setAttribute('aria-label', `Go to ${l.name}`);
+      b.setAttribute('aria-current', String(l.done > 0 && !t.legs[i + 1]?.done));
+      b.style.flexGrow = l.stops;
+      b.firstChild.style.width = `${(l.done / l.stops) * 100}%`;
+    });
+    tourBack.disabled = t.n === 1;
+    tourCount.textContent = `Stop ${t.n} of ${t.total}`;
+    tourNext.textContent = t.n < t.total ? 'Next' : 'Finish';
+    setAuto(auto);
+    showTab('tour');
+    held?.focus({ preventScroll: true }); // changing machine hides the panel for a moment
+    held = null;
+  }
+  const setAuto = (yes) => tourAuto.setAttribute('aria-pressed', String(yes));
 
   function showTab(id) {
     tab = id;
@@ -288,7 +325,14 @@ export function createUI({ root, mill, settings, on }) {
     speedRows = null;
     const { data, calc } = cur, p = data.panel;
     body.scrollTop = 0;
-    if (id === 'about') {
+    if (id === 'tour') {
+      const t = tour;
+      body.replaceChildren(el('div', { role: 'status' }, h(t.title), el('p', {}, t.text), t.extra ? el('p', {}, t.extra) : ''),
+        el('div.nowcard', {}, el('b', {}, 'The cotton now'), t.form, t.grams ? el('div.soft', {}, `${weigh(t.grams)} in this model`) : ''),
+        el('p.lit', {}, 'Look for: ', el('button', { type: 'button', title: 'Read about this part', onclick: () => on.part(t.part, false) }, data.parts[t.part].name)),
+        ...t.figures.map((n) => figure(n, n.value)),
+        t.carry ? el('p.carry', {}, el('b', {}, 'Then: '), t.carry) : '');
+    } else if (id === 'about') {
       body.replaceChildren(h('Purpose'), el('p', {}, p.purpose),
         el('div.inout', {}, el('div', {}, el('b', {}, 'Goes in'), p.input), el('div', {}, el('b', {}, 'Comes out'), p.output)),
         h(settings.process === 'combed' ? 'Combed cotton' : 'Carded cotton'), el('p', {}, data.variants[settings.process]),
@@ -309,9 +353,7 @@ export function createUI({ root, mill, settings, on }) {
     } else {
       const link = (s) => s && el('a', { href: data.sources[s].url, target: '_blank', rel: 'noopener noreferrer' }, data.sources[s].title);
       body.replaceChildren(el('p.soft', {}, data.sourceNote),
-        ...data.numbers.map((n) => el('div.num', {}, `${n.label} `, el(`span.badge.${n.status}`, {}, STATUS[n.status]),
-          el('b', {}, n.value ?? calc[n.calc]), n.note ? el('div.soft', {}, n.note) : null,
-          ...[n.source, n.source2].filter(Boolean).map((s) => el('div.soft', {}, 'Source: ', link(s))))),
+        ...data.numbers.map((n) => figure(n, n.value ?? calc[n.calc], ...[n.source, n.source2].filter(Boolean).map((s) => el('div.soft', {}, 'Source: ', link(s))))),
         h('Simplified in this model'), list(data.simplified));
     }
   }
@@ -366,11 +408,12 @@ export function createUI({ root, mill, settings, on }) {
     hint.hidden = true;
     panel.hidden = dock.hidden = false;
     document.body.classList.add('open');
-    fold(innerWidth <= 760);
+    fold(tour ? document.body.classList.contains('min') : innerWidth <= 760);
     showTab('about');
-    title.focus({ preventScroll: true });
+    if (!tour) title.focus({ preventScroll: true });
   }
   function closeMachine() {
+    if (tour && foot.contains(document.activeElement)) held = document.activeElement;
     cur = playing = null;
     speedRows = null;
     clearPins();
@@ -392,7 +435,7 @@ export function createUI({ root, mill, settings, on }) {
 
   return {
     get part() { return part; },
-    apply, free, drawMap, callouts, tip: showTip, togglePlay,
+    setTour, setAuto, apply, free, drawMap, callouts, tip: showTip, togglePlay,
     toggleNames() { names.checked = !names.checked; names.onchange(); },
     at(id) { if (!cur) jump.value = id ?? ''; }, openMachine, closeMachine,
     refresh: () => { if (cur) showTab(tab); },

@@ -37,6 +37,29 @@ export async function audit(ids = Object.keys(window.mill.built)) {
   return out;
 }
 
+// Every tour stop, on both routes, names a real view, part and figure, and opens
+export async function auditTour() {
+  const { mill } = window, { tour } = mill, bad = [], count = {};
+  for (const process of ['combed', 'carded']) {
+    const stops = tour.route(process);
+    count[process] = stops.length;
+    for (const s of stops) {
+      const say = (t) => bad.push(`${process} ${s.machine}/${s.view}: ${t}`), nums = mill.built[s.machine].data.numbers;
+      for (const f of s.figures ?? []) if (!nums.some((n) => n.label === f)) say(`no figure "${f}"`);
+      if (bad.length) continue;
+      await mill.tourTo(s);
+      const { inner } = mill.open, d = tour.describe(process, mill.built);
+      if (mill.open.id !== s.machine || mill.open.view !== s.view) say('did not open');
+      if (!inner.views[s.view]) say('no such view');
+      if (!inner.anchors[s.part]) say('no such part');
+      if (!inner.viewParts[s.view].includes(s.part)) say(`${s.part} is not named in this view`);
+      if (d.grams !== null && !Number.isFinite(d.grams)) say('no weight');
+      if (d.figures.some((f) => !f.value)) say('figure without a value');
+    }
+  }
+  return { count, bad };
+}
+
 // All views of one machine on one page. pose: state to use for a view, e.g. { combing: { scrub: 0.2 } }
 export async function sheet(id, pose = {}, seconds = 2.5) {
   const { mill } = window, T = mill.THREE, R = mill.renderer;

@@ -4,6 +4,7 @@ import mill from './data/mill.json';
 import { createScene } from './core/scene.js';
 import { createControls } from './core/controls.js';
 import { createUI, loadSettings } from './core/ui.js';
+import { createTour } from './core/tour.js';
 
 const MACHINES = {
   blowroom: { code: () => import('./machines/blowroom.js'), data: () => import('./data/blowroom.json') },
@@ -24,6 +25,9 @@ const { scene, camera, slots } = world;
 const controls = createControls(camera, canvas, mill, settings);
 const info = Object.fromEntries(mill.machines.map((m) => [m.id, m]));
 const built = {};   // id -> { mod, data, ext, inner }
+const ready = {};   // id -> promise, done when the outside is built
+const tour = createTour(mill);
+let tourAsk = 0;
 let open = null;    // the opened machine
 let request = 0;
 let notice = '';     // loading or error message, kept until something else is opened
@@ -46,16 +50,22 @@ function glideCut(dt) {
   applyCut(settings.reducedMotion || Math.abs(gap) < 0.002 ? open.state.cut : open.cut + gap * (1 - Math.exp(-dt * 7)));
 }
 
-async function openMachine(id) {
+async function openMachine(id, byTour = false) {
+  if (!byTour) leaveTour();
   if (open?.id === id) return;
   const mine = ++request;
-  closeMachine(false);
+  closeMachine(false, byTour);
   const b = built[id];
   if (!b) return approach(id);
   try {
-    if (!b.inner) { notice = 'Loading the inside of the machine…'; b.inner = await b.mod.createInternals({ data: b.data, ext: b.ext }); world.shade(b.inner.group); }
+    if (!b.inner) {
+      notice = 'Loading the inside of the machine…';
+      b.loading ??= b.mod.createInternals({ data: b.data, ext: b.ext }).then((inner) => { world.shade(inner.group); b.inner = inner; }); // once, even if asked twice
+      await b.loading;
+    }
   } catch (err) {
     console.error(err);
+    b.loading = null;
     notice = 'The inside of this machine could not be loaded. Reload the page to try again.';
     return;
   }
@@ -82,7 +92,8 @@ async function openMachine(id) {
 
 const showTags = (on) => { for (const s of Object.values(slots)) s.userData.tag.visible = on; };
 
-function closeMachine(fly = true) {
+function closeMachine(fly = true, byTour = false) {
+  if (!byTour) leaveTour();
   if (!open) return;
   select(null);
   open.inner.group.visible = false;
@@ -130,6 +141,44 @@ function wholeMill() {
   return [V().set(0, d * 0.62, d * 0.78), V().set(0, 0, 0.5), { max: 130 }];
 }
 const overview = () => { ++request; closeMachine(false); controls.flyTo(...wholeMill()); ui.setMode('orbit'); ui.at(''); };
+
+// ---------- fibre tour ----------
+// Each stop opens a machine at one of its own views and lights one of its own parts.
+async function tourTo(stop) {
+  const mine = ++tourAsk;
+  tour.on = true;
+  tour.at = stop;
+  tour.waited = 0;
+  await ready[stop.machine];
+  if (mine !== tourAsk) return;
+  await openMachine(stop.machine, true);
+  if (mine !== tourAsk) return;
+  if (open?.id !== stop.machine) return leaveTour(); // it could not be loaded
+  if (stop.press) open.state[stop.press]++;
+  select(stop.part);
+  goView(stop.view);
+  ui.setTour(tour.describe(settings.process, built), tour.auto);
+}
+function leaveTour() {
+  if (!tour.on) return;
+  tour.on = false;
+  ++tourAsk;
+  ++request; // a machine still loading for the tour must not open now
+  setAuto(false);
+  ui.setTour(null);
+}
+function setAuto(on) { if (tour.auto === on) return; tour.auto = on; tour.waited = 0; ui.setAuto(on); }
+function tourStep(d) {
+  if (!tour.on) return;
+  const next = tour.step(settings.process, d);
+  if (next) tourTo(next);
+  else if (d > 0) { tour.restart(); overview(); }
+}
+// Going to another machine during the tour stays on the tour, if the tour stops there
+function jumpTo(id) {
+  const stop = tour.on && tour.first(settings.process, id);
+  if (stop) tourTo(stop); else openMachine(id);
+}
 
 // ---------- choosing parts ----------
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -214,7 +263,7 @@ function hover() {
   canvas.style.cursor = name ? 'pointer' : '';
   ui.tip(name, mouse?.x, mouse?.y);
 }
-canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; canvas.focus({ preventScroll: true }); });
+canvas.addEventListener('pointerdown', (e) => { setAuto(false); down = { x: e.clientX, y: e.clientY, t: performance.now() }; canvas.focus({ preventScroll: true }); });
 canvas.addEventListener('pointerup', (e) => {
   if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6 && performance.now() - down.t < 500) pick(e.clientX, e.clientY);
   down = null;
@@ -235,6 +284,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape' && open) closeMachine();
   if (e.code === 'KeyE' && !open) { const m = nearest(); if (m && built[m.id]) openMachine(m.id); }
   if (e.code === 'KeyL') ui.toggleNames();
+  if (e.code === 'KeyN') tourStep(1);
+  if (e.code === 'KeyB') tourStep(-1);
   if (e.code === 'Space' && open && e.target.tagName !== 'BUTTON') { e.preventDefault(); ui.togglePlay(); }
 });
 
@@ -242,20 +293,29 @@ window.addEventListener('keydown', (e) => {
 const ui = createUI({
   root: document.getElementById('ui'), mill, settings,
   on: {
-    jump: (id) => openMachine(id),
-    process: (p) => { world.setProcess(p); ui.refresh(); },
-    mode: (m) => { if (open) closeMachine(false); controls.setMode(m); ui.setMode(m); },
+    jump: jumpTo,
+    process: (p) => {
+      world.setProcess(p);
+      ui.refresh();
+      if (!tour.on) return;
+      const stop = tour.fit(p);
+      if (stop !== tour.at) tourTo(stop); else if (open) ui.setTour(tour.describe(p, built), tour.auto);
+    },
+    tour: () => { if (tour.on) return leaveTour(); if (!tour.step(settings.process, 1)) tour.restart(); tourTo(tour.fit(settings.process)); },
+    tourStep,
+    auto: () => setAuto(!tour.auto),
+    mode: (m) => { closeMachine(false); controls.setMode(m); ui.setMode(m); },
     overview,
     settings: () => world.setTheme(settings.theme),
     map: (x, z) => {
       const m = mill.machines.find((k) => Math.abs(x - k.pos[0]) < k.size[0] / 2 + 0.4 && Math.abs(z - k.pos[1]) < k.size[2] / 2 + 0.8);
-      if (m) openMachine(m.id);
+      if (m) jumpTo(m.id);
       else { closeMachine(false); controls.flyTo(V().set(x, 5, z + 6), V().set(x, 0.8, z)); ui.setMode('orbit'); }
     },
     press: controls.press,
     close: () => closeMachine(),
-    view: (v) => goView(v),
-    part: (id, fly) => select(id, fly),
+    view: (v) => { setAuto(false); goView(v); },
+    part: (id, fly) => { setAuto(false); select(id, fly); },
   },
 });
 ui.apply();
@@ -266,7 +326,7 @@ camera.position.copy(wholeMill()[0]);
 controls.flyTo(...wholeMill());
 
 for (const [id, src] of Object.entries(MACHINES)) {
-  Promise.all([src.code(), src.data()]).then(([mod, data]) => {
+  ready[id] = Promise.all([src.code(), src.data()]).then(([mod, data]) => {
     const ext = mod.createExterior();
     slots[id].add(ext.group);
     world.shade(ext.group);
@@ -319,7 +379,10 @@ function frame(now) {
       open.lastY = y;
     }
   }
-  world.render(raw, !settings.reducedMotion, controls.orbit.target);
+  if (tour.auto && open && !controls.flying && (tour.waited += dt) > tour.stay) { // plays by itself, and stops at the end
+    if (tour.step(settings.process, 1)) tourStep(1); else setAuto(false);
+  }
+  world.render(raw,!settings.reducedMotion, controls.orbit.target);
   if (open) ui.callouts(pinned(), dt);
   hoverTick += dt;
   if (hoverTick > 0.09) { hoverTick = 0; hover(); }
@@ -339,4 +402,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-if (import.meta.env.DEV) window.mill = { THREE, world, scene, camera, controls, renderer: world.renderer, openMachine, goView: (v) => goView(v), select, built, slots, pinned: () => pinned(), get open() { return open; } };
+if (import.meta.env.DEV) window.mill = { THREE, world, scene, camera, controls, renderer: world.renderer, openMachine, goView: (v) => goView(v), select, tour, tourTo, built, slots, pinned: () => pinned(), get open() { return open; } };
