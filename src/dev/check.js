@@ -60,6 +60,22 @@ export async function auditTour() {
   return { count, bad };
 }
 
+// Every machine has a before and an after, on both routes, with real figures and weights
+export async function auditCompare() {
+  const { compareData: d, describeCompare } = await import('/src/core/compare.js'), { built } = window.mill, bad = [], used = new Set();
+  for (const process of ['combed', 'carded']) for (const id of Object.keys(built)) for (const what of ['machine', 'mill']) {
+    const say = (t) => bad.push(`${process} ${id} ${what}: ${t}`), raw = what === 'mill' ? d.mill : d.machines[id];
+    if (!raw) { say('missing'); continue; }
+    for (const k of [raw.before, raw.after]) for (const s of typeof k === 'string' ? [k] : Object.values(k)) { used.add(s); if (!d.states[s]) say(`no state ${s}`); }
+    for (const c of raw.changes) if (c.figure && !built[id].data.numbers.some((n) => n.label === c.figure)) say(`no figure "${c.figure}"`);
+    if (bad.length) continue;
+    const r = describeCompare(what, id, process, built);
+    for (const s of [r.before, r.after]) if (s.draw.kind === 'strand' && !(s.grams > 0)) say(`${s.name} has no weight`);
+    if (r.changes.some((c) => c.figure && !c.figure.value)) say('figure without a value');
+  }
+  return { bad, unusedStates: Object.keys(d.states).filter((s) => !used.has(s)) };
+}
+
 // All views of one machine on one page. pose: state to use for a view, e.g. { combing: { scrub: 0.2 } }
 export async function sheet(id, pose = {}, seconds = 2.5) {
   const { mill } = window, T = mill.THREE, R = mill.renderer;

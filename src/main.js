@@ -5,6 +5,7 @@ import { createScene } from './core/scene.js';
 import { createControls } from './core/controls.js';
 import { createUI, loadSettings } from './core/ui.js';
 import { createTour } from './core/tour.js';
+import { describeCompare } from './core/compare.js';
 
 const MACHINES = {
   blowroom: { code: () => import('./machines/blowroom.js'), data: () => import('./data/blowroom.json') },
@@ -28,6 +29,7 @@ const built = {};   // id -> { mod, data, ext, inner }
 const ready = {};   // id -> promise, done when the outside is built
 const tour = createTour(mill);
 let tourAsk = 0;
+let comparing = null; // 'machine' or 'mill' while the before and after view is up
 let open = null;    // the opened machine
 let request = 0;
 let notice = '';     // loading or error message, kept until something else is opened
@@ -95,6 +97,7 @@ const showTags = (on) => { for (const s of Object.values(slots)) s.userData.tag.
 function closeMachine(fly = true, byTour = false) {
   if (!byTour) leaveTour();
   if (!open) return;
+  compare(null);
   select(null);
   open.inner.group.visible = false;
   open.ext.setOpen(false);
@@ -109,7 +112,22 @@ function closeMachine(fly = true, byTour = false) {
   if (fly) approach(id);
 }
 
+// ---------- before and after ----------
+async function compare(what) {
+  if (!what && !comparing) return;
+  comparing = what;
+  if (what) {
+    setAuto(false);
+    const id = open.id;
+    await Promise.all(Object.values(ready)); // weights come from the machines before this one
+    if (comparing !== what || open?.id !== id) return;
+  }
+  ui.setCompare(what && describeCompare(what, open.id, settings.process, built));
+  ui.setView(what ? 'compare' : open.view);
+}
+
 function goView(name) {
+  compare(null);
   const v = open.inner.views[name](), base = slots[open.id].position;
   // Stand further back when the panels leave little room
   const f = ui.free(), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / 0.466;
@@ -281,7 +299,8 @@ function nearest() {
 }
 window.addEventListener('keydown', (e) => {
   if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.code === 'Escape' && open) closeMachine();
+  if (e.code === 'Escape' && open) { if (comparing) compare(null); else closeMachine(); }
+  if (e.code === 'KeyC' && open) compare(comparing ? null : 'machine');
   if (e.code === 'KeyE' && !open) { const m = nearest(); if (m && built[m.id]) openMachine(m.id); }
   if (e.code === 'KeyL') ui.toggleNames();
   if (e.code === 'KeyN') tourStep(1);
@@ -297,6 +316,7 @@ const ui = createUI({
     process: (p) => {
       world.setProcess(p);
       ui.refresh();
+      if (comparing && open) compare(comparing);
       if (!tour.on) return;
       const stop = tour.fit(p);
       if (stop !== tour.at) tourTo(stop); else if (open) ui.setTour(tour.describe(p, built), tour.auto);
@@ -304,6 +324,7 @@ const ui = createUI({
     tour: () => { if (tour.on) return leaveTour(); if (!tour.step(settings.process, 1)) tour.restart(); tourTo(tour.fit(settings.process)); },
     tourStep,
     auto: () => setAuto(!tour.auto),
+    compare,
     mode: (m) => { closeMachine(false); controls.setMode(m); ui.setMode(m); },
     overview,
     settings: () => world.setTheme(settings.theme),
@@ -402,4 +423,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-if (import.meta.env.DEV) window.mill = { THREE, world, scene, camera, controls, renderer: world.renderer, openMachine, goView: (v) => goView(v), select, tour, tourTo, built, slots, pinned: () => pinned(), get open() { return open; } };
+if (import.meta.env.DEV) window.mill = { THREE, world, scene, camera, controls, renderer: world.renderer, openMachine, goView: (v) => goView(v), select, tour, tourTo, compare, built, slots, pinned: () => pinned(), get open() { return open; } };

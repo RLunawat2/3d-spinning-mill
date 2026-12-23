@@ -2,7 +2,17 @@
 import data from '../data/tour.json';
 
 const TEX = 590.5; // tex (grams per 1,000 m) = 590.5 / Ne
-const gramsPerMetre = (model, key) => (key.endsWith('Ne') ? TEX / model[key] / 1000 : model[key]);
+// ref: [machine, name of a value in its model]
+export function gramsPerMetre(ref, built) {
+  const model = ref && built[ref[0]]?.data.model;
+  if (!model) return null;
+  return ref[1].endsWith('Ne') ? TEX / model[ref[1]] / 1000 : model[ref[1]];
+}
+// A machine's own figure, found by its label
+export function figureOf({ mod, data }, label) {
+  const f = data.numbers.find((n) => n.label === label);
+  return { ...f, value: f.value ?? mod.calculated(data.model)[f.calc] };
+}
 
 export function createTour(mill) {
   const all = data.stops;
@@ -20,8 +30,6 @@ export function createTour(mill) {
     describe(process, built) {
       const r = route(process), n = r.indexOf(t.at), s = t.at, own = built[s.machine];
       const from = r.slice(0, n + 1).findLast((x) => x.cotton).cotton;
-      const model = from.weight && built[from.weight[0]]?.data.model;
-      const calc = own.mod.calculated(own.data.model);
       const legs = [];
       for (const x of r) {
         if (legs.at(-1)?.id !== x.machine) legs.push({ id: x.machine, name: mill.machines.find((m) => m.id === x.machine).name, stops: 0, done: 0 });
@@ -30,8 +38,8 @@ export function createTour(mill) {
       }
       return {
         title: s.title, text: s.text, extra: s[process], part: s.part, n: n + 1, total: r.length, legs,
-        form: from.form, grams: model ? gramsPerMetre(model, from.weight[1]) : null,
-        figures: (s.figures ?? []).map((l) => own.data.numbers.find((f) => f.label === l)).map((f) => ({ ...f, value: f.value ?? calc[f.calc] })),
+        form: from.form, grams: gramsPerMetre(from.weight, built),
+        figures: (s.figures ?? []).map((l) => figureOf(own, l)),
         carry: s.carry?.[process] ?? (typeof s.carry === 'string' ? s.carry : ''),
       };
     },

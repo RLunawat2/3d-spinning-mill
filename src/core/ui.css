@@ -147,6 +147,32 @@ body.min .panel footer { border-top: 0; padding-top: 0; }
 .legs button:hover::before, .legs button[aria-current="true"]::before { background: var(--soft); opacity: .55; }
 .legs i { background: var(--accent); }
 
+/* ---------- before and after ---------- */
+.compare { position: absolute; background: var(--solid); padding: .7rem .9rem; display: flex; flex-direction: column; gap: .5rem; overflow-y: auto; scrollbar-width: thin; }
+.compare > * { flex: none; }
+.compare header { display: flex; align-items: center; gap: .6rem; }
+.compare h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.15rem; font-weight: 650; }
+.compare header .icon { border-color: transparent; background: none; }
+.compare .pair { flex: 1 0 12rem; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; gap: .8rem; }
+.compare figure { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: .3rem; }
+.compare figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; }
+.compare figcaption b { color: var(--accent); }
+.compare figcaption .soft { margin-left: auto; }
+.compare canvas { display: block; width: 100%; border-radius: .55rem; outline: 1px solid var(--line); outline-offset: -1px; }
+.compare .sample { flex: 1; min-height: 0; height: 0; }
+.compare .strip { flex: none; height: 2.9rem; }
+.compare .key { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; font-size: .86rem; }
+.compare .key span { display: inline-flex; align-items: center; gap: .4rem; }
+.compare .key .soft { margin-left: auto; }
+.compare .mark { width: 1.35rem; height: 1.35rem; border-radius: .3rem; }
+.compare .changes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; }
+.compare .changes > div { background: var(--fill); border-radius: .6rem; padding: .45rem .65rem; font-size: .88rem; line-height: 1.35; }
+.compare .changes b { display: block; }
+.compare .fig { margin-top: .15rem; font-variant-numeric: tabular-nums; }
+.compare p { margin: 0; font-size: .9rem; }
+.compare p.soft { font-size: .8rem; line-height: 1.35; }
+body.comparing .dock .now { display: none; }
+
 /* ---------- control strip ---------- */
 .dock { position: absolute; left: var(--gap); right: calc(var(--panel) + var(--gap) * 2); bottom: var(--gap); padding: .6rem .8rem; display: grid; gap: .45rem; }
 .dock .top { display: flex; align-items: center; gap: .8rem; min-width: 0; }

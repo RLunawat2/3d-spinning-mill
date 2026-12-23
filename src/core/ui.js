@@ -1,5 +1,6 @@
 // All on-screen controls. Knows nothing about any one machine: it draws from the JSON.
 import './ui.css';
+import { drawMark, drawSample, drawStrip } from './compare.js';
 
 // el('button.big', { onclick }, 'text', child...)
 export function el(spec, props = {}, ...kids) {
@@ -88,7 +89,7 @@ export function createUI({ root, mill, settings, on }) {
     el('dl', {}, ...[
       ['Orbit', 'Drag to turn, right-drag or two fingers to slide, scroll or pinch to zoom. Arrow keys, + and − do the same.'],
       ['Walk', 'W A S D or arrows to move and turn, drag to look, or use the buttons on screen.'],
-      ['E', 'Open the machine nearest you'], ['Esc', 'Close the machine'], ['Space', 'Run or pause'], ['L', 'Show or hide the names'], ['N, B', 'Fibre tour: next stop, back one stop'],
+      ['E', 'Open the machine nearest you'], ['Esc', 'Close the machine'], ['Space', 'Run or pause'], ['L', 'Show or hide the names'], ['N, B', 'Fibre tour: next stop, back one stop'], ['C', 'Before and after, with a machine open'],
     ].flatMap(([k, t]) => [el('dt', {}, k), el('dd', {}, t)])),
     el('div.soft', {}, mill.note));
 
@@ -400,7 +401,8 @@ export function createUI({ root, mill, settings, on }) {
     });
     const isSlider = (_, i) => data.controls[i].type === 'slider';
     dock.replaceChildren(
-      el('div.top', {}, el('div.views', { role: 'group', 'aria-label': 'Views' }, ...views.map((v) => el('button', { type: 'button', 'data-view': v, onclick: () => on.view(v) }, data.views[v]))), now),
+      el('div.top', {}, el('div.views', { role: 'group', 'aria-label': 'Views' }, ...views.map((v) => el('button', { type: 'button', 'data-view': v, onclick: () => on.view(v) }, data.views[v])),
+        el('button.vs', { type: 'button', 'data-view': 'compare', title: 'The cotton going in, next to the cotton coming out', onclick: () => on.compare(compare.hidden ? 'machine' : null) }, 'Before / after')), now),
       el('div.row', {}, play, el('div.sliders', {},
         slider('Cut away', state.cut, (v) => (v < 0.02 ? 'closed' : v <= 0.5 ? `${Math.round(v * 200)}% open` : `${Math.round(v * 200 - 100)}% spread`), (v) => { state.cut = v; }),
         data.slowMotion.pace ? slider('Pace', Math.log(slowest * state.speed) / span, (v) => `${(Math.exp(v * span) / slowest).toFixed(1)}×`, (v) => { state.speed = Math.exp(v * span) / slowest; }) : slider('Slow motion', Math.log(slowest * state.speed) / span, (v) => slowText(toSpeed(v)), (v) => { state.speed = toSpeed(v); }),
@@ -422,7 +424,44 @@ export function createUI({ root, mill, settings, on }) {
     document.body.classList.remove('open');
   }
 
-  root.append(marks, map, hint, pad, dock, panel, bar, menu, tip);
+  // ---------- before and after ----------
+  const compare = el('section.compare.card', { hidden: true, 'aria-label': 'Before and after' });
+  let redraw = null;
+  // c: what describeCompare() returns, or null to close it
+  function setCompare(c) {
+    const inside = compare.contains(document.activeElement) && document.activeElement;
+    compare.hidden = !c;
+    marks.hidden = !!c;
+    document.body.classList.toggle('comparing', !!c);
+    redraw = null;
+    if (!c) { compare.replaceChildren(); if (inside) dock.querySelector('.vs')?.focus(); return; }
+    const jobs = [], canvas = (cls, props, draw) => { const n = el(`canvas.${cls}`, props); jobs.push(() => draw(n)); return n; };
+    const side = (when, s) => el('figure', {},
+      el('figcaption', {}, el('b', {}, when), el('strong', {}, s.name), el('span.soft', {}, s.grams ? weigh(s.grams).replace('metre', s.each ? 'metre of each' : 'metre') : '')),
+      canvas('sample', { role: 'img', 'aria-label': `${when}, close up: ${s.name}` }, (n) => drawSample(n, s.draw)),
+      canvas('strip', { role: 'img', 'aria-label': s.strip ?? `${s.name}, at the same scale as the other strands` }, (n) => drawStrip(n, s)));
+    const which = segment('Compare', [['machine', 'This machine'], ['mill', 'Whole mill']], c.what, (v) => on.compare(v));
+    compare.replaceChildren(
+      el('header', {}, el('h2', {}, c.what === 'mill' ? 'From bale to yarn' : `Before and after: ${title.textContent}`), which, iconButton('', 'close', 'Close before and after', () => on.compare(null))),
+      el('div.pair', {}, side('Before', c.before), side('After', c.after)),
+      el('div.key', {}, ...c.marks.map(([k, text]) => el('span', {}, canvas('mark', { 'aria-hidden': 'true' }, (n) => drawMark(n, k)), text)), el('span.soft', {}, 'Lower strips: every strand at one scale')),
+      el('div.changes', {}, ...c.changes.map((x) => el('div', {}, el('b', {}, x.what), x.text,
+        x.figure ? el('div.fig', { title: x.figure.note ?? '' }, `${x.figure.label}: `, el('strong', {}, x.figure.value), ' ', el(`span.badge.${x.figure.status}`, {}, STATUS[x.figure.status])) : ''))),
+      el('p', {}, el('b', {}, 'What stays the same: '), c.same), el('p.soft', {}, c.note));
+    redraw = () => jobs.forEach((j) => j());
+    placeCompare();
+    redraw();
+    if (inside) which.querySelector('[aria-pressed="true"]').focus();
+  }
+  // It fills the space between the top bar, the controls and the panel
+  function placeCompare() {
+    const gap = map.offsetLeft || 10, p = panel.getBoundingClientRect(), d = dock.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    Object.assign(compare.style, { left: `${gap}px`, top: `${Math.round(b.bottom + gap)}px`, width: `${Math.floor(Math.max(280, p.left - gap * 2))}px`, height: `${Math.floor(Math.max(200, d.top - b.bottom - gap * 2))}px` });
+  }
+  const fitted = new ResizeObserver(() => { if (redraw) { placeCompare(); redraw(); } });
+  for (const n of [dock, panel, bar, compare]) fitted.observe(n);
+
+  root.append(marks, map, hint, pad, compare, dock, panel, bar, menu, tip);
 
   // The part of the screen not covered by the bar, controls and panel
   function free() {
@@ -435,7 +474,7 @@ export function createUI({ root, mill, settings, on }) {
 
   return {
     get part() { return part; },
-    setTour, setAuto, apply, free, drawMap, callouts, tip: showTip, togglePlay,
+    setTour, setAuto, setCompare, apply, free, drawMap, callouts, tip: showTip, togglePlay,
     toggleNames() { names.checked = !names.checked; names.onchange(); },
     at(id) { if (!cur) jump.value = id ?? ''; }, openMachine, closeMachine,
     refresh: () => { if (cur) showTab(tab); },
