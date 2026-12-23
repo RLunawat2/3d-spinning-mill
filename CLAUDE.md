@@ -64,7 +64,7 @@ Light/dark, text size, reduced motion. Smooth on an ordinary laptop.
 - Use current machine models; name the model in the JSON "basis" field.
 - Shared machine parts live in src/core/parts.js: check there before building.
 - src/dev/check.js (dev only) has audit() and sheet(); run audit() after changes.
-- Commit e54d2bb on main is mid-Stage 4 and does not build; stage-4 does.
+- Commit ce51e24 on main is mid-Stage 4 and does not build; stage-4 does.
 - Weak sources: conditioning (one 2008 blog); vacuum and moisture are assumed.
 - Ring frame figures come from search summaries, a few from the G 37.
 - Card flat speed and gaps are from an older card; roller sizes are assumed.
@@ -76,3 +76,5 @@ Light/dark, text size, reduced motion. Smooth on an ordinary laptop.
 - Experiment (ring frame): model in core/experiment.js, constants and sources in
   data/experiment.json, check with auditLab(). How strongly breaks and strength
   react is assumed; sources were read from search summaries only.
+- Hosted on GitHub Pages: every push to main builds and publishes the page
+  (.github/workflows/pages.yml). The repository is public.
