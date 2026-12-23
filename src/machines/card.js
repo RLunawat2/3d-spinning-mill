@@ -2,8 +2,8 @@
 // Metres. The cotton travels along +X. Seen from the front (+Z), a positive turn is anticlockwise.
 import * as THREE from 'three';
 import {
-  arc, box, casing, Coiler, coilerHousing, Copies, Cover, emergencyStop, markTexture, mat, rbox, rollerGeometry, rough, screen, signalLamp, sliverMaterial, Strand,
-  tag, TAU, toothedGeometry, track, tuftGeometry, Web,
+  airCylinder, arc, bearing, BeltDrive, bolts, box, casing, Coiler, coilerHousing, Copies, Cover, emergencyStop, hose, markTexture, mat, motor, rbox,
+  ringOf, rollerGeometry, rough, screen, sensorHead, signalLamp, sliverMaterial, Strand, tag, TAU, toothedGeometry, track, tuftGeometry, Web,
 } from '../core/parts.js';
 
 const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp, DEG = Math.PI / 180;
@@ -168,6 +168,31 @@ export async function createInternals({ data }) {
     box(FEED.x - cx - 0.3, 0.012, WIDE, mat.mesh, (FEED.x + cx) / 2 + 0.06, 0.876, 0));
   group.add(gLick, gDoff, gFlat, gFeed, chute);
 
+  // ---------- bearings, drives, setting screws, sensors ----------
+  const near = WIDE / 2 + 0.03;
+  add(group, 'cylinder', bearing(0.075, CYL.x, CYL.y, near + 0.045));
+  add(gLick, 'licker', bearing(0.032, LICK.x, LICK.y, near + 0.045));
+  add(gDoff, 'doffer', bearing(0.05, DOFF.x, DOFF.y, near + 0.045));
+  // Curved rails at both ends carry the flats; the screws set the gap, point by point
+  for (const s of [-1, 1]) {
+    const rail = sheet(CYL, CYL.r + 0.001, ACTIVE[0] - 6, ACTIVE[1] + 6, 0.011, mat.brass, 0.014);
+    rail.position.z = s * (WIDE / 2 + 0.036);
+    const under = sheet(CYL, CYL.r - 0.075, ACTIVE[0] - 6, ACTIVE[1] + 6, 0.045, mat.paintDark, 0.016);
+    under.position.z = rail.position.z;
+    const screws = Array.from({ length: 7 }, (_, i) => polar(CYL, CYL.r - 0.05, 28 + i * 20.7));
+    add(group, 'flats', rail, under, bolts(screws.map(([x, y]) => [x, y, rail.position.z + s * 0.012]), { r: 0.011 }));
+    add(group, 'fixed', bolts([163, 168, 173, 16, 11, 6].map((a) => [...polar(CYL, CYL.r + 0.026, a), s * (WIDE / 2 + 0.004)]), { r: 0.006 }));
+  }
+  const main = new BeltDrive({ a: [CYL.x, CYL.y], ra: 0.23, b: [0.2, 0.34], rb: 0.07, z: -near - 0.09, w: 0.05 }), mainMotor = motor({ r: 0.12, len: 0.32 });
+  mainMotor.position.set(0.2, 0.34, -near + 0.13);
+  add(group, 'cylinder', main, mainMotor);
+  const doffMotor = motor({ r: 0.075, len: 0.2 });
+  doffMotor.position.set(DOFF.x + 0.42, 0.3, near - 0.05);
+  add(gDoff, 'doffer', doffMotor);
+  add(gDoff, 'trumpet', sensorHead(TRUMPET.x + 0.07, TRUMPET.y + 0.1, 0.05, 0.9), airCylinder([NIP.x, NIP.y + 0.3, near - 0.02], [NIP.x, NIP.y + 0.07, near - 0.02], 0.018), airCylinder([NIP.x, NIP.y + 0.3, -near + 0.02], [NIP.x, NIP.y + 0.07, -near + 0.02], 0.018));
+  add(gFlat, 'flats', bearing(0.022, L.x, L.y, near + 0.03), bearing(0.022, R.x, R.y, near + 0.03));
+  add(chute, 'chute', bearing(0.02, chuteBeat.position.x, chuteBeat.position.y, cd / 2 + 0.004), bearing(0.02, chuteFeed.position.x, chuteFeed.position.y, cd / 2 + 0.004), sensorHead(cx - 0.17, 3.2, 0.6, 1.4), sensorHead(cx - 0.12, 1.95, 0.6, 1.4));
+
   // ---------- fibres. Each lot rides on its own roller, so it moves at that roller's true speed ----------
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(), S = V(), ONE = V(1, 1, 1), Z = V(0, 0, 1), E = new THREE.Euler();
   const thread = new THREE.BoxGeometry(1, 1, 1);
@@ -257,6 +282,7 @@ export async function createInternals({ data }) {
     brush.rotation.z = clock * 1.4;
     battMat.map.offset.x = (battMat.map.offset.x - f.feed * t * 1.6) % 1;
 
+    main.turn(turned.cyl * 0.23);
     const loose = st.process === 'combed' ? 0.55 : 0.65; // the card itself runs the same way on both routes
     ride(onLick, LICK, turned.lick, 158, 222, 1, 0.5, 0);
     ride(onCyl, CYL, turned.cyl, 200, 222, -1, 0.28, st.recycle * 0.6);

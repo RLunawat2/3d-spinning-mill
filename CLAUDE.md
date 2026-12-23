@@ -54,7 +54,19 @@ Light/dark, text size, reduced motion. Smooth on an ordinary laptop.
 - [x] 1. Core + floor with labelled placeholder boxes + full ringframe
 - [x] 2. blowroom, card
 - [x] 3. drawframe, comber
-- [ ] 4. speedframe, autoconer, packing
+- [x] 4. speedframe, autoconer, packing
 - [ ] 5. Fibre tour (bale to cone), before/after view, quizzes
 - [ ] 6. Experiments: draft, twist, spindle speed -> count, strength, end
       breaks (labelled as simplified models)
+
+## Notes
+- Laptop only (1366x768 and up): skip phone and touch work.
+- Use current machine models; name the model in the JSON "basis" field.
+- Shared machine parts live in src/core/parts.js: check there before building.
+- src/dev/check.js (dev only) has audit() and sheet(); run audit() after changes.
+- Commit e54d2bb on main is mid-Stage 4 and does not build; stage-4 does.
+- Weak sources: conditioning (one 2008 blog); vacuum and moisture are assumed.
+- Ring frame figures come from search summaries, a few from the G 37.
+- Card flat speed and gaps are from an older card; roller sizes are assumed.
+- Insides of comber heads, lap belt path and autoconer units are assumed.
+- Quiz arrays in the data files are empty until Stage 5.

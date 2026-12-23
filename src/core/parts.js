@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const TAU = Math.PI * 2;
 
@@ -354,8 +355,8 @@ export class ApronDraft {
       new Copies(rollerGeometry({ r: 0.006 * k, len: 0.034 * k }), mat.darkSteel, on(0.046, -reach + 0.018 * k)));
     for (const z of Object.values(zs)) this.arms.add(new Copies(new THREE.BoxGeometry(0.012 * k, 0.012 * k, 0.011 * k), mat.darkSteel, on(0.02, z)), new Copies(spring, mat.steel, on(0.0255, z)));
     tag('arm', this.arms);
-    // Bearing stands under the bottom rollers, at the ends of the shown length
-    this.group.add(...[-1, 1].map((s) => tag('back', box(0.006, 0.03 * k, back + 0.05 * k, mat.paintDark, s * (width / 2 + 0.004), -rb - 0.012 * k, -back / 2))), tag('middle', low), this.pressed, this.arms);
+    // Bearing stand under the bottom rollers, at the far end so the near end stays open to view
+    this.group.add(tag('back', box(0.006, 0.03 * k, back + 0.05 * k, mat.paintDark, -width / 2 - 0.004, -rb - 0.012 * k, -back / 2)), tag('middle', low), this.pressed, this.arms);
   }
   // t: seconds of machine time; speeds in metres per second
   run(t, speeds) {
@@ -645,6 +646,13 @@ export function beltGeometry({ c1, r1, c2, r2, width, segs = 14 }) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   return g;
+}
+
+// Join strands that never change shape into one mesh, so they cost a single draw
+export function fuse(strands, material = strands[0].material) {
+  const m = new THREE.Mesh(mergeGeometries(strands.map((s) => s.geometry)), material);
+  for (const s of strands) s.geometry.dispose();
+  return m;
 }
 
 // ---------- lap: rolled-up sheet, between lap former and comber ----------

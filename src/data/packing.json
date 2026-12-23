@@ -1,0 +1,84 @@
+{
+  "name": "Conditioning and packing",
+  "basis": "Vacuum steam vessel of the Xorella type, and a robot packing cell",
+  "slowMotion": { "slowest": 4, "fastest": 0.333, "start": 1, "pace": true },
+  "controls": [
+    { "id": "scrub", "type": "slider", "label": "Steaming cycle by hand", "unit": "", "start": 0.35, "pauses": true }
+  ],
+  "status": {
+    "load": "Trolley rolls in, door shuts", "vacuum": "Pump takes the air out", "steam": "Cool steam soaks into the cones", "air": "Air is let back in", "unload": "Door opens, trolley rolls out"
+  },
+  "speedNotes": [
+    "Nothing here is shown in slow motion. A steaming cycle takes much longer in a real mill, and packing one cone takes about as long as you see.",
+    "* The vacuum level and the moisture figures are assumed."
+  ],
+  "panel": {
+    "purpose": "Gives the yarn back the moisture it lost in the warm spinning rooms, calms its twist, then checks and packs the cones for the customer.",
+    "input": "Cones from the autoconer.",
+    "output": "Cartons of cones on a pallet, ready to ship.",
+    "principle": [
+      "Take the air out: a pump makes a vacuum in the vessel. Air trapped in the cones would keep the steam out.",
+      "Steam gently: water in the bottom of the vessel is heated. In a vacuum it turns to steam well below 100 °C, so the yarn is not harmed.",
+      "Repeat: a second vacuum and a second steaming carry the moisture to the core of each cone.",
+      "Check and pack: every cone is looked at under ultraviolet light and weighed. A robot sets it in a carton."
+    ],
+    "settings": [
+      "Steam temperature: higher calms the twist more, but melts wax and may yellow the cotton.",
+      "Number and depth of the vacuums: decide whether the inside of the cone gets as moist as the outside.",
+      "Steaming time: longer for large or hard cones.",
+      "Weight limits: cones outside them are set aside."
+    ],
+    "defects": [
+      { "name": "Uneven moisture", "cause": "The vacuum was too weak or too short, so air stayed in the cones." },
+      { "name": "Water stains", "cause": "Drops from the vessel roof or cold cones." },
+      { "name": "Melted wax", "cause": "Steam too hot for waxed knitting yarn." },
+      { "name": "Mixed yarn", "cause": "A cone of another cotton. It glows differently under ultraviolet light." },
+      { "name": "Crushed cone edges", "cause": "Rough handling or a carton that is too tight." }
+    ],
+    "waste": "Almost none. Cones that fail the check are rewound. Cartons and film are the main packing materials."
+  },
+  "variants": {
+    "carded": "Carded route: packed in the same way. Labels keep carded and combed yarn apart, because they look alike.",
+    "combed": "Combed route: packed in the same way. The price is higher, so correct weight and labels matter even more."
+  },
+  "model": { "steamC": 58, "regainBefore": 6.0, "regainAfter": 8.5, "kwhPerTonne": 25, "coneKg": 2 },
+  "numbers": [
+    { "label": "Steam temperature for waxed knitting yarn", "value": "55–60 °C", "status": "weak", "source": "blog", "note": "58 °C is used here." },
+    { "label": "Range of the system", "value": "50–150 °C, held within 1 °C", "status": "weak", "source": "blog" },
+    { "label": "Energy", "value": "about 25 kWh for 1,000 kg of yarn", "status": "weak", "source": "blog" },
+    { "label": "Fewer yarn breaks in weaving", "value": "up to 15%", "status": "weak", "source": "blog", "note": "A claim from the maker's side." },
+    { "label": "Better running in knitting", "value": "up to 20%", "status": "weak", "source": "blog", "note": "A claim from the maker's side." },
+    { "label": "Moisture before and after", "value": "6.0% and 8.5%", "status": "assumed", "note": "8.5% is the usual trade standard for cotton. It was not looked up." },
+    { "label": "Weight gained", "calc": "gain", "status": "calculated", "note": "From the two moisture figures. Yarn is sold by weight, so drier yarn loses money." },
+    { "label": "Vacuum", "value": "60 mbar", "status": "assumed" },
+    { "label": "Cones in a carton", "value": "12", "status": "assumed" },
+    { "label": "Yarn in a carton", "calc": "carton", "status": "calculated", "note": "12 cones of an assumed 2 kg." }
+  ],
+  "sources": { "blog": { "title": "Textile Technology: yarn conditioning (Xorella Contexxor)", "url": "https://textile-technology.blogspot.com/2008/04/yarn-conditioning.html" } },
+  "sourceNote": "These figures come from a blog page about one maker's system, dated 2008. Treat them as a guide.",
+  "simplified": [
+    "The vessel, pump, doors and robot cell are assumed shapes. No maker's drawing was found.",
+    "The steaming cycle is squeezed into about half a minute.",
+    "Wrapping each cone in film, strapping and the lift that stacks cartons on the pallet are left out.",
+    "What goes wrong, and why, is general textile knowledge and was not checked against a source."
+  ],
+  "parts": {
+    "vessel": { "name": "Steam vessel", "job": "A strong, insulated drum that can hold a vacuum. The cones are steamed inside.", "fault": "If the seal leaks, air gets in and the cones are moist only on the outside." },
+    "trolley": { "name": "Trolley with cones", "job": "Carries a full load of cones through the vessel on rails.", "fault": "Cones that touch each other stay dry where they meet." },
+    "door": { "name": "Sliding doors", "job": "Seal both ends of the vessel. Cones go in at one end and come out at the other.", "fault": "A worn seal spoils the vacuum." },
+    "bath": { "name": "Water bath and heaters", "job": "Make the steam inside the vessel itself, so no boiler is needed.", "fault": "Scale on the heaters slows them down." },
+    "pump": { "name": "Vacuum pump", "job": "Sucks the air out before each steaming.", "fault": "A weak pump leaves air in the cones, and the moisture stays uneven." },
+    "gauges": { "name": "Pressure and temperature", "job": "Show the two values that decide the result.", "fault": "A wrong reading can melt the wax or leave the yarn dry." },
+    "belt": { "name": "Cone belt", "job": "Brings the cones to the packing cell one by one.", "fault": "Jerky running tips cones over." },
+    "conebelt": { "name": "Finished cone", "job": "Moist, clean yarn on its cone, ready to be packed.", "fault": "A dirty or dented cone is rejected here." },
+    "inspect": { "name": "Ultraviolet check", "job": "Different cottons glow differently under this light, so a cone from the wrong lot stands out.", "fault": "A mixed-up cone makes stripes in the cloth after dyeing." },
+    "scale": { "name": "Scale", "job": "Weighs each cone. The customer pays by weight.", "fault": "A wrong scale costs either the mill or the customer money." },
+    "robot": { "name": "Packing robot", "job": "Grips a cone by its tube, never by the yarn, and sets it in the carton.", "fault": "If the grip is off centre, it scuffs the yarn." },
+    "carton": { "name": "Carton", "job": "Holds twelve cones in two layers. The label shows count, lot and weight.", "fault": "A wrong label sends the wrong yarn to a customer." },
+    "rollers": { "name": "Roller track", "job": "Moves the full cartons on.", "fault": "A stuck roller turns cartons sideways." },
+    "sealer": { "name": "Carton sealer", "job": "Closes the flaps and tapes the seam.", "fault": "Badly closed cartons let moisture out again." },
+    "pallet": { "name": "Pallet", "job": "Carries the cartons to the lorry. This is where the journey from bale to cone ends.", "fault": "A badly stacked pallet crushes the lower cones." }
+  },
+  "views": { "section": "Whole line", "vessel": "Steam vessel", "gauges": "Gauges", "line": "Check and weigh", "robot": "Robot", "seal": "Seal and stack" },
+  "quiz": []
+}

@@ -2,8 +2,8 @@
 // Metres. X runs along the machine, +Z is the operator's side.
 import * as THREE from 'three';
 import {
-  ApronDraft, barTexture, bobbin, box, Copies, DraftFibres, duct, ductCurve, emergencyStop, lathe, loadCad, markTexture, mat, rbox, roller, rollerGeometry, screen,
-  signalLamp, Strand, twistTexture, windTexture,
+  ApronDraft, barTexture, bearing, bobbin, bolts, box, Copies, DraftFibres, duct, ductCurve, emergencyStop, lathe, loadCad, markTexture, mat, motor,
+  rbox, roller, rollerGeometry, screen, sensorHead, signalLamp, Strand, twistTexture, windTexture,
 } from '../core/parts.js';
 
 const PITCH = 0.07, BAY = 6, HERO = BAY - 1, BAY_X = (BAY * PITCH) / 2;
@@ -155,6 +155,7 @@ export async function createInternals({ data }) {
   const axis = xs.map((x) => [x, 0, SPINDLE_Z]);
   const tag = (part, ...objs) => { for (const o of objs) o.traverse((c) => { c.userData.part = part; }); return objs; };
   const W = BAY * PITCH;
+  const add2 = (parent, part, ...objs) => { tag(part, ...objs); parent.add(...objs); };
 
   // ---------- fixed frame ----------
   const cover = box(W, 0.5, 0.02, new THREE.MeshStandardMaterial({ color: '#3e5a6b', transparent: true }), 0, 0.29, 0.37);
@@ -263,6 +264,13 @@ export async function createInternals({ data }) {
   const tubes = new Copies(lathe(TUBE), tubeMat, axis);
   const cops = new Copies(lathe(copShape(0.5).profile, 36), wool, axis);
   tag('cop', tubes, cops);
+
+  // ---------- hangers, screws, nuts, sensors ----------
+  add2(creel, 'creel', new Copies(new THREE.CylinderGeometry(0.007, 0.007, 0.06, 12), mat.steel, xs.map((x, i) => [x, 1.888, CREEL_Z[i % 3]])), new Copies(new THREE.CylinderGeometry(0.017, 0.014, 0.03, 18), mat.black, xs.map((x, i) => [x, 1.862, CREEL_Z[i % 3]])), new Copies(new THREE.TorusGeometry(0.034, 0.0022, 8, 28).rotateX(Math.PI / 2), mat.steel, xs.map((x, i) => [x, 1.452, CREEL_Z[i % 3]])));
+  add2(rail, 'ring', bolts(xs.flatMap((x) => [-0.0275, 0.0275].map((d) => [x + d, 0.002, SPINDLE_Z + 0.013])), { face: 'y', r: 0.0026 }));
+  add2(spindles, 'spindle', new Copies(new THREE.CylinderGeometry(0.0175, 0.0175, 0.008, 6), mat.darkSteel, xs.map((x) => [x, RAIL_TOP - 0.02, SPINDLE_Z])), new Copies(new THREE.CylinderGeometry(0.0035, 0.0035, 0.014, 10).rotateX(Math.PI / 2), mat.brass, xs.map((x) => [x - 0.02, RAIL_TOP - 0.03, SPINDLE_Z + 0.05])));
+  add2(spindles, 'tape', new Copies(new THREE.CylinderGeometry(0.009, 0.009, 0.016, 20), mat.black, xs.slice(0, -1).map((x) => [x + PITCH / 2, RAIL_TOP + 0.0355, SPINDLE_Z - 0.0205])));
+  add2(suction, 'suction', bolts(xs.slice(0, -1).map((x) => [x + PITCH / 2, 0.935, 0.2125]), { r: 0.003 }));
 
   // ---------- strands ----------
   const rovingMat = new THREE.MeshStandardMaterial({ map: twistTexture('#f7f1e3', '#dccfae'), roughness: 1 });

@@ -2,7 +2,8 @@
 // Metres. The slivers travel along +X. Seen from the front (+Z), a positive turn is anticlockwise.
 import * as THREE from 'three';
 import {
-  box, can, canvasTexture, Coiler, Copies, Cover, emergencyStop, FourOverThree, mat, rbox, rollerGeometry, screen, signalLamp, sliverMaterial, Strand, tag, TAU, trumpet, Web,
+  airCylinder, bearing, BeltDrive, bolts, box, can, canvasTexture, Coiler, Copies, Cover, emergencyStop, FourOverThree, fuse, hose, mat, motor, rbox, ringOf,
+  rollerGeometry, screen, sensorHead, signalLamp, sliverMaterial, Strand, tag, TAU, trumpet, Web,
 } from '../core/parts.js';
 
 const lerp = THREE.MathUtils.lerp;
@@ -56,8 +57,9 @@ export function createExterior() {
   const led = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.014, 0.012), new THREE.MeshStandardMaterial({ color: '#36d27f', emissive: '#36d27f', emissiveIntensity: 1.5 }));
   led.position.set(1.72, 1.955, 0.468);
   cover.add(led);
-  const strands = new THREE.Group(), still = sliverMaterial(9);
-  for (let i = 0; i < 8; i++) { const s = new Strand({ points: 60, sides: 7, material: still }); s.set(creelPath(i), 0.0095); strands.add(s); }
+  const strands = new THREE.Group(), still = sliverMaterial(9), all = [];
+  for (let i = 0; i < 8; i++) { const s = new Strand({ points: 60, sides: 7, material: still }); s.set(creelPath(i), 0.0095); all.push(s); }
+  strands.add(fuse(all));
   tag('sliver', strands);
   group.add(creel, lift, body, cover, side, panel, emergencyStop(0.98, 1.3, 0.35), signalLamp(2.3, 2.02, -0.3), spare, strands);
   return {
@@ -125,13 +127,12 @@ export async function createInternals({ data, ext }) {
   const lean = { x: X0 + system.lean.x, y: Y + system.lean.y };
   // Suction hood with cleaning lips
   add(gTop, 'suction', rbox(0.2, 0.035, 0.24, mat.plastic, 1.565, Y + 0.118, 0, 0.012), ...[BACK.x + 0.021, MID.x + 0.021].map((x) => box(0.004, 0.055, 0.22, mat.black, x, Y + 0.072, 0)));
-  const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(1.565, Y + 0.13, -0.05), V(1.565, Y + 0.24, -0.16), V(1.565, Y + 0.22, -0.4)]), 24, 0.034, 14), mat.plastic);
-  add(gTop, 'suction', hose);
+  const elbow = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(1.565, Y + 0.13, -0.05), V(1.565, Y + 0.24, -0.16), V(1.565, Y + 0.22, -0.4)]), 24, 0.034, 14), mat.plastic);
+  add(gTop, 'suction', elbow);
   // Two servo motors: one for delivery, one that changes speed for the feed side
-  const motor = (x, y, m) => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.17, 28).rotateX(Math.PI / 2), m), new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 18).rotateX(Math.PI / 2).translate(0, 0, 0.11), mat.steel), box(0.05, 0.03, 0.09, mat.black, 0, 0.06, -0.02)); g.position.set(x, y, -0.29); return g; };
-  const servoFeed = add(gDraft, 'servo', motor(1.4, Y - 0.13, mat.accent)), servoOut = add(gDraft, 'servo', motor(1.68, Y - 0.13, mat.paintDark));
-  const beltTo = (mo, x, y) => { const a = mo.position, l = Math.hypot(x - a.x, y - a.y), b = box(l, 0.012, 0.02, mat.black, (a.x + x) / 2, (a.y + y) / 2, -0.165); b.rotation.z = Math.atan2(y - a.y, x - a.x); return b; };
-  add(gDraft, 'servo', beltTo(servoFeed, BACK.x, Y - BACK.r), beltTo(servoOut, FRONT.x, Y - FRONT.r));
+  const servo = (x, y, m) => { const g = motor({ r: 0.052, len: 0.18, material: m }); g.position.set(x, y, -0.29); return g; };
+  add(gDraft, 'servo', servo(1.4, Y - 0.13, mat.accent), servo(1.68, Y - 0.13, mat.paintDark));
+  const pulls = [[1.4, BACK, 0.02], [1.68, FRONT, 0.024]].map(([x, to, r]) => add(gDraft, 'servo', new BeltDrive({ a: [x, Y - 0.13], ra: 0.026, b: [to.x, Y - to.r], rb: r, z: -0.17, w: 0.018 })));
 
   // ---------- delivery ----------
   const exit = { x: X0 + system.exit.x, y: Y + system.exit.y };
@@ -145,6 +146,12 @@ export async function createInternals({ data, ext }) {
   const out = add(gOut, 'sliver', new Strand({ points: 30, sides: 10, material: outMat }));
   const coiler = new Coiler({ x: COIL.x, r: CAN.r, h: CAN.h, head: COIL.head, lay: 0.2, material: outMat });
   group.add(coiler);
+
+  // ---------- bearings, fittings, sensors ----------
+  add(gDraft, 'front', ...[-1, 1].map((s) => rbox(0.15, 0.05, 0.012, mat.paintDark, X0 + 0.045, Y - 0.032, s * 0.148, 0.004)), bolts([-1, 1].flatMap((s) => [0, 0.044, 0.09].map((x) => [X0 + x, Y - 0.047, s * 0.157])), { r: 0.0045 }));
+  add(gTop, 'arm', ...[-1, 1].map((s) => airCylinder([X0 + 0.125, Y + 0.16, s * 0.15], [X0 + 0.1, Y + 0.09, s * 0.15], 0.009)));
+  add(gScan, 'scan', sensorHead(SCAN.x - 0.02, SCAN.y + SCAN.r * 2 + 0.035, -0.03, 0.8), bolts(ringOf(4, 0.012, SCAN.x, SCAN.y - SCAN.r, 0.0165), { r: 0.0022 }), hose([[SCAN.x - 0.15, SCAN.y + 0.1, -0.05], [SCAN.x - 0.12, SCAN.y + 0.2, -0.1], [SCAN.x, SCAN.y + 0.22, -0.3]], 0.005));
+  add(gOut, 'calender', sensorHead(DISC.x - 0.1, DISC.y - 0.005, 0.012, 0.7), new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.1, 18).translate(DISC.x, DISC.y - 0.075, 0), mat.duct));
 
   // ---------- live trace: thickness in and out ----------
   const trace = { in: [], out: [] };
@@ -198,6 +205,8 @@ export async function createInternals({ data, ext }) {
     const vin = f.into * ratio;
     travel += vin * t;
     creepIn = (creepIn + vin * t) % 1000;
+    pulls[0].turn((creepIn * 0.02) / BACK.r);
+    pulls[1].turn(((turn.disc * DISC.r) / FRONT.r) * 0.024);
     system.thick = lerp(1, arriving, 0.9);
     system.run(t, { into: vin, mid: vin * data.model.breakDraft, out: f.out });
 

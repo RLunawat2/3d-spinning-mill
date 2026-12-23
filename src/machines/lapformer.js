@@ -2,8 +2,8 @@
 // Metres. The slivers travel along +X. Seen from the front (+Z), a positive turn is anticlockwise.
 import * as THREE from 'three';
 import {
-  arc, barTexture, box, can, canvasTexture, casing, Copies, Cover, DraftFibres, emergencyStop, mat, rbox, Ribbon, rollerGeometry, screen, signalLamp,
-  sliverMaterial, Strand, tag, TAU, track, lapMeshes,
+  airCylinder, arc, barTexture, bearing, bolts, box, can, canvasTexture, casing, Copies, Cover, DraftFibres, emergencyStop, fuse, hose, lapMeshes, mat, motor,
+  rbox, Ribbon, ringOf, rollerGeometry, screen, sensorHead, signalLamp, sliverMaterial, Strand, tag, TAU, track,
 } from '../core/parts.js';
 
 const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp, DEG = Math.PI / 180;
@@ -53,8 +53,9 @@ export function createExterior() {
     new Copies(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 20).rotateX(Math.PI / 2), mat.black, [[3.38, 0.06, 0.3], [3.74, 0.06, 0.3], [3.38, 0.06, -0.3], [3.74, 0.06, -0.3]]));
   for (const z of [0.21, -0.21]) { const { roll, core } = lapMeshes(); roll.scale.set(0.27, 0.27, 1); for (const m of [roll, core]) { m.position.set(3.56, 0.83, z); doff.add(m); } }
   tag('doff', doff);
-  const strands = new THREE.Group(), still = sliverMaterial(9);
-  for (let i = 0; i < COUNT; i++) { const s = new Strand({ points: 44, sides: 6, material: still }); s.set(creelPath(i), 0.0065); strands.add(s); }
+  const strands = new THREE.Group(), still = sliverMaterial(9), all = [];
+  for (let i = 0; i < COUNT; i++) { const s = new Strand({ points: 44, sides: 6, material: still }); s.set(creelPath(i), 0.0065); all.push(s); }
+  strands.add(fuse(all));
   tag('sliver', strands);
   const pipe = tag('suction', new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.85, 24).translate(1.4, 2.12, -0.3), mat.duct));
   group.add(creel, lift, shells, desk, doff, strands, pipe, emergencyStop(3.18, 1.35, 0.46), signalLamp(3.1, 1.92, 0.1));
@@ -154,6 +155,16 @@ export async function createInternals({ data, ext }) {
     lap.roll.scale.set(R, R, 1);
     shownR = R;
   }
+
+  // ---------- bearings, drives, air cylinders, sensors ----------
+  add(gCal, 'calender', ...CAL.y.map((y) => bearing(0.0145, CAL.x, y, 0.184)), airCylinder([CAL.x - 0.17, 1.66, 0.15], [CAL.x, CAL.y[0] + 0.075, 0.15], 0.022), airCylinder([CAL.x - 0.17, 1.66, -0.15], [CAL.x, CAL.y[0] + 0.075, -0.15], 0.022));
+  const calMotor = motor({ r: 0.1, len: 0.28 }), beltMotor = motor({ r: 0.09, len: 0.26 });
+  calMotor.position.set(CAL.x - 0.24, 0.42, -0.1);
+  beltMotor.position.set(FRAME.x1 - 0.044, FRAME.y1 - 0.044, -0.4);
+  add(gCal, 'calender', calMotor);
+  add(gBelt, 'guides', beltMotor, ...corners.map(([x, y]) => bearing(0.018, x, y, LAP_W / 2 + 0.028)), bearing(0.014, G1.x, G1.y, LAP_W / 2 + 0.028), bearing(0.014, G2.x, G2.y, LAP_W / 2 + 0.028), airCylinder([FRAME.x1 + 0.09, 0.42, 0], [FRAME.x1 - 0.03, FRAME.y0 + 0.02, 0], 0.02));
+  add(gLap, 'discs', bolts(ringOf(8, 0.075, LAP.x, LAP.y, LAP_W / 2 + 0.018), { r: 0.007 }), sensorHead(LAP.x + 0.36, LAP.y + 0.3, 0.16, 1.1));
+  add(gTop, 'toprolls', ...[-1, 1].map((s) => airCylinder([MID, Y + 0.24, s * 0.2], [MID, Y + 0.09, s * 0.2], 0.015)), hose([[MID, Y + 0.23, 0.2], [MID + 0.1, Y + 0.3, 0.1], [MID + 0.2, Y + 0.28, -0.3]], 0.006));
 
   // ---------- fibres ----------
   const S1 = MID - BACK, S2 = FRONT - BACK, step = Math.sqrt(f.draft);

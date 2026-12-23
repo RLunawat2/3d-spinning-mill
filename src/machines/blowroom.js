@@ -2,8 +2,8 @@
 // Metres. The cotton travels along +X. Machine sizes follow the drawings in the Rieter VARIOline brochure.
 import * as THREE from 'three';
 import {
-  arc, bale, BALE, barTexture, beltGeometry, box, casing, Copies, Cover, duct, ductCurve, emergencyStop, mat, rbox, rollerGeometry, rough, screen,
-  signalLamp, tag, TAU, toothedGeometry, track, tuftGeometry,
+  arc, bale, BALE, barTexture, bearing, BeltDrive, beltGeometry, bolts, box, casing, Copies, Cover, duct, ductCurve, emergencyStop, Gauge, hose, mat,
+  motor, plate, rbox, rollerGeometry, rough, screen, sensorHead, signalLamp, tag, TAU, toothedGeometry, track, tuftGeometry,
 } from '../core/parts.js';
 
 const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp, DEG = Math.PI / 180;
@@ -65,6 +65,12 @@ function createOpener() {
   arm.add(hood, box(0.34, 0.3, 0.2, mat.darkSteel, 0, 0.42, 0.44));
   tag('takeoff', arm);
   tower.add(arm);
+  // Cable chain beside the channel, bolts, arm hose, warning sign
+  g.add(new Copies(new THREE.BoxGeometry(0.05, 0.045, 0.07), mat.black, Array.from({ length: 118 }, (_, i) => [RAIL.from + 0.2 + i * 0.07, 0.36, -0.29])), bolts([-1, 1].flatMap((s) => Array.from({ length: 17 }, (_, i) => [RAIL.from + 0.25 + i * 0.5, 0.075, s * 0.46])), { r: 0.012 }));
+  const sign = plate('hand', '', 0.22, 0.11);
+  sign.position.set(-0.32, 2.2, 0.396);
+  tower.add(sign, bolts([-0.43, 0.43].flatMap((x) => [0.75, 1.4, 2.05, 2.6].map((y) => [x, y, 0.394])), { r: 0.011 }));
+  arm.add(hose([[0.3, 0.62, 0.36], [0.34, 0.85, 0.5], [0.3, 0.7, 0.9]], 0.02));
   const desk = screen('UNIfloc');
   desk.position.set(-12.05, 1.2, 0.62);
   g.add(tower, rbox(0.34, 1.1, 0.24, mat.paintDark, -12.05, 0.55, 0.5), desk);
@@ -281,6 +287,33 @@ export async function createInternals({ data }) {
   add(store, 'airlock', flat(0.5, 0, cx - 0.3, 0.62, -0.85, sw), flat(0.5, 0, cx + 0.22, 0.62, 0.85, sw));
   const lock3 = add(store, 'airlock', new Copies(toothedGeometry({ r: 0.085, len: sw, teeth: 6, depth: 0.06 }), mat.darkSteel, [[cx - 0.04, 0.32, 0]]));
   group.add(store, fine, heavy, take);
+
+  // ---------- drives, bearings, sensors ----------
+  const drumBelt = new BeltDrive({ a: [0, B12.y], ra: 0.12, b: [-0.3, 0.5], rb: 0.05 });
+  drumBelt.rotation.y = -Math.PI / 2;
+  drumBelt.position.set(B12.x - 1.07, 0, 0);
+  const drumMotor = motor({ r: 0.085, len: 0.24 });
+  drumMotor.rotation.y = Math.PI / 2;
+  drumMotor.position.set(B12.x - 0.93, 0.5, -0.3);
+  add(base, 'drum', drumBelt, drumMotor);
+  for (const s of [-1, 1]) { const b = bearing(0.045); b.rotation.y = (s * Math.PI) / 2; b.position.x = s * 1.03; add(drum, 'drum', b); }
+  const face = MIX.z / 2 + 0.005;
+  add(lattice, 'lattice', bearing(0.034, LAT.x0, LAT.y0, face), bearing(0.034, LAT.x1, LAT.y1, face));
+  add(rolls, 'mixroll', bearing(0.028, mixRoll.position.x, mixRoll.position.y, face));
+  add(rolls, 'striproll', bearing(0.028, stripRoll.position.x, stripRoll.position.y, face));
+  add(mod, 'module', bearing(0.032, RMOD.x, RMOD.y, MIX.z * 0.33 + 0.004));
+  const modMotor = motor({ r: 0.1, len: 0.28 });
+  modMotor.position.set(9.15, 0.45, 0.35);
+  add(mixer, 'module', modMotor);
+  // One eye over each shaft tells the machine how full it is
+  add(mixer, 'shafts', ...tops.map((_, i) => sensorHead(SHAFT.x0 + SHAFT.pitch * i + 0.05, 3.42, MIX.z / 2 - 0.06, 1.5)));
+  add(fine, 'finecleaner', bearing(0.028, cx, A79.y, sw / 2 + 0.004));
+  const fineMotor = motor({ r: 0.075, len: 0.2 }), dial = new Gauge('Pa', 0.075);
+  fineMotor.position.set(cx + 0.42, 0.42, 0.3);
+  dial.position.set(cx + 0.48, 1.75, 0.5);
+  dial.set(0.42);
+  add(store, 'finecleaner', fineMotor);
+  add(store, 'dust', dial, sensorHead(cx - 0.36, 3.1, 0.35, 1.6), hose([[cx + 0.48, 1.84, 0.46], [cx + 0.5, 2.6, 0.4], [cx + 0.2, 3.9, 0.4]], 0.008));
 
   // ---------- tufts ----------
   const tuftG = tuftGeometry(1);

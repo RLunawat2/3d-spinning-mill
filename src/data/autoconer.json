@@ -1,0 +1,96 @@
+{
+  "name": "Autoconer",
+  "basis": "Modelled on the current Rieter Autoconer X6",
+  "slowMotion": { "slowest": 4000, "fastest": 100, "start": 350 },
+  "controls": [
+    { "id": "cop", "type": "slider", "label": "Yarn on the cop", "unit": "left", "start": 0.7 },
+    { "id": "cone", "type": "slider", "label": "Cone build-up", "unit": "full", "start": 0.4 },
+    { "id": "fault", "type": "button", "label": "Send a fault through", "start": 0 }
+  ],
+  "status": {
+    "run": "Winding", "fault": "Thick place on its way to the clearer", "cut": "Clearer sees the fault and cuts", "stop": "Drum stops, cone is lifted",
+    "fetch": "Two arms fetch the yarn ends", "splice": "Ends joined by a blast of air", "start": "Arms go back, winding starts again"
+  },
+  "speedNotes": [
+    "Yarn, drum and cone are slowed by the same amount, so their speed ratios are correct.",
+    "Cutting and splicing are shown at a pace you can follow. On a real machine they take only a few seconds, and they are not tied to the slow motion.",
+    "The cone turns more slowly as it grows, because the drum drives its surface."
+  ],
+  "panel": {
+    "purpose": "Winds the yarn of many small cops on one large cone, cuts out faults on the way and joins the ends so well that the join can hardly be seen.",
+    "input": "Cops from the ring frame. Each holds only a few kilometres of yarn.",
+    "output": "Large cones of clean yarn, ready for conditioning.",
+    "principle": [
+      "Unwinding: the yarn is pulled off over the top of the standing cop, so the cop itself does not turn.",
+      "Clearing: a sensor measures the yarn all the time. If it sees a place too thick, too thin or of the wrong colour, it cuts it out.",
+      "Splicing: two suction arms bring the ends together. Air opens the ends, then a blast tangles the fibres into one yarn, without a knot.",
+      "Winding: a grooved drum turns the cone and leads the yarn from side to side in crossing layers."
+    ],
+    "settings": [
+      "Winding speed: limited by how strong the yarn is and how much hairiness is allowed.",
+      "Clearer limits: tighter limits give cleaner yarn, but more splices.",
+      "Yarn tension: sets how firm the cone is.",
+      "Splicing air and the shape of the splicing channel: chosen for the yarn count and fibre."
+    ],
+    "defects": [
+      { "name": "Weak splices", "cause": "Wrong air setting, a dirty channel or worn shears." },
+      { "name": "Hairy yarn", "cause": "Speed or tension too high, or a rough part in the yarn path." },
+      { "name": "Ribbons on the cone", "cause": "The yarn is laid in the same place again and again. The cone then jams when it is unwound." },
+      { "name": "Yarn that slips off the cone edge", "cause": "A damaged drum groove, or the cone sits wrongly in its holder." }
+    ],
+    "waste": "Each splice throws away the fault and the two cut ends. The last few turns on a cop are also lost. This is hard yarn waste and is kept apart from soft fibre."
+  },
+  "variants": {
+    "carded": "Carded route: more thick places and neps, so the clearer cuts more often.",
+    "combed": "Combed route: the yarn is cleaner, so there are fewer cuts and the machine runs with fewer stops."
+  },
+  "model": { "speedMpm": 1200, "countNe": 30, "copG": 50, "coneKg": 2 },
+  "numbers": [
+    { "label": "Winding speed", "value": "300–2,200 m/min", "status": "sourced", "source": "x6", "note": "1,200 m/min is used here." },
+    { "label": "Winding units", "value": "up to 96", "status": "sourced", "source": "x6", "note": "20 are shown." },
+    { "label": "Distance between units", "value": "320 mm", "status": "sourced", "source": "x6" },
+    { "label": "Yarn counts", "value": "Ne 2 to 140", "status": "sourced", "source": "x6" },
+    { "label": "Cone", "value": "3 to 6 inches wide, taper up to 5°57′, up to 320 mm across", "status": "sourced", "source": "x6", "note": "A 6-inch cone with the full taper is shown." },
+    { "label": "Splicing channel for this yarn", "value": "OZ1, for Ne 30 to 120 and finer", "status": "sourced", "source": "prism", "note": "Rieter's name for its open prism." },
+    { "label": "When a splice is made", "value": "at every quality cut and every change of cop", "status": "sourced", "source": "prism" },
+    { "label": "Yarn on one cop", "calc": "copLength", "status": "calculated", "note": "For an assumed 50 g of Ne 30 yarn." },
+    { "label": "Time to empty a cop", "calc": "copTime", "status": "calculated", "note": "At 1,200 m/min, without stops." },
+    { "label": "Cops on a 2 kg cone", "calc": "cops", "status": "calculated", "note": "The cone weight of 2 kg is assumed." },
+    { "label": "Drum speed", "calc": "drum", "status": "calculated", "note": "With an assumed drum 100 mm across." }
+  ],
+  "sources": {
+    "x6": { "title": "Rieter winding machine Autoconer X6", "url": "https://www.rieter.com/products/systems/winding-machines/automatic-package-winding-machine-autoconer" },
+    "prism": { "title": "Rieter: Autoconer X6, splice quality with open prism technology", "url": "https://www.rieter.com/company/news-and-success-stories/details/autoconer-x6-excellent-splice-quality-with-open-prism-technology" }
+  },
+  "sourceNote": "These figures were read directly from the pages linked here.",
+  "simplified": [
+    "The maker's pages do not describe the inside of a winding unit. The order of the parts and their shapes follow common practice and are assumed.",
+    "The machine is shortened to 20 units, and only one unit splices.",
+    "The upper arm fetches the end from the cone in one swing. A real one turns the cone back to find it.",
+    "Rieter also offers winding without a drum. The common version with a drum is shown.",
+    "Yarn is drawn thicker than life.",
+    "What goes wrong, and why, is general textile knowledge and was not checked against a source."
+  ],
+  "parts": {
+    "cop": { "name": "Cop", "job": "Stands still while its yarn is pulled off over the top.", "fault": "A badly built cop sheds whole layers at once and the yarn breaks." },
+    "caddy": { "name": "Cop holder", "job": "A small round stand with a peg. It carries one cop through the machine and can carry a chip that says which spindle the cop came from.", "fault": "A worn peg lets the cop lean, and the tension jumps." },
+    "transport": { "name": "Cop transport", "job": "Brings full cops to the units and takes empty tubes back.", "fault": "If cops queue up, units stand waiting." },
+    "breaker": { "name": "Balloon breaker", "job": "A ring and guide just above the cop. They keep the whirling yarn small and its tension even.", "fault": "Set too high or low, tension swings and the yarn breaks near the end of the cop." },
+    "tension": { "name": "Yarn tensioner", "job": "Two discs press lightly on the yarn, so the cone is wound evenly firm.", "fault": "Dirt between the discs makes tension peaks and a hard, uneven cone." },
+    "splicer": { "name": "Splicer", "job": "Shears trim both ends. Air opens them, a cover shuts, and a blast tangles them into one yarn.", "fault": "A dirty channel or blunt shears make weak or thick joins." },
+    "clearer": { "name": "Yarn clearer", "job": "Measures thickness and colour of every centimetre with light. It cuts the yarn when a fault is too large.", "fault": "Set too loosely, faults end up in the cloth. Too tightly, there are needless splices." },
+    "wax": { "name": "Wax roller", "job": "Rubs a trace of wax on the yarn, so it slides easily over knitting needles. Weaving yarn is not waxed.", "fault": "Uneven wax gives yarn that sticks and marks the cloth." },
+    "sensor": { "name": "Tension sensor", "job": "Feels the yarn tension and tells the tensioner to press more or less.", "fault": "If it is wrong, cones are too soft or too hard." },
+    "drum": { "name": "Grooved drum", "job": "Turns the cone by touching it. Its groove leads the yarn from side to side.", "fault": "A nick in the groove cuts the yarn or lays it wrongly." },
+    "cradle": { "name": "Cone holder", "job": "Holds the tube at both ends and lifts the cone off the drum at each stop.", "fault": "If one end sits badly, the cone is lopsided." },
+    "cone": { "name": "Cone", "job": "The finished package. Its crossing layers let the yarn pull off easily at high speed.", "fault": "Soft edges collapse in transport." },
+    "upperarm": { "name": "Upper suction arm", "job": "Sucks the loose end off the cone and swings it down to the splicer.", "fault": "Weak suction misses the end, and the unit tries again and again." },
+    "lowerarm": { "name": "Lower gripper arm", "job": "Takes the yarn end from the cop and swings it up to the splicer.", "fault": "If it misses the yarn, the unit rejects a good cop." },
+    "yarn": { "name": "Yarn", "job": "Runs from cop to cone at the speed of a car in town.", "fault": "Any rough spot on its way makes it hairier." },
+    "suction": { "name": "Suction duct", "job": "Gives the arms their pull and carries away dust and yarn ends.", "fault": "Low suction means failed splices." },
+    "packagebelt": { "name": "Cone belt", "job": "Takes the finished cones to the end of the machine.", "fault": "If it stops, full cones cannot be taken off." },
+    "doffer": { "name": "Travelling doffer", "job": "Runs along the machine, lifts out full cones, puts in empty tubes and starts them.", "fault": "If it lags behind, units with full cones stand idle." }
+  },
+  "views": { "section": "Whole machine", "unit": "One unit", "path": "Yarn path", "splice": "Splicer", "drum": "Drum and cone", "feed": "Cop feed", "doffer": "Doffer" },
+  "quiz": []
+}

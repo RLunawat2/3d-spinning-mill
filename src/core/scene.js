@@ -227,7 +227,7 @@ export function createScene(canvas, mill) {
   }
 
   // Lower the resolution if frames run long, so an ordinary laptop stays smooth
-  const full = Math.min(window.devicePixelRatio, 1.75);
+  const full = Math.min(window.devicePixelRatio, 1.5);
   let ratio = full, slow = 0, fast = 0, drops = 0;
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -257,7 +257,9 @@ export function createScene(canvas, mill) {
     focused = m;
     // Anything standing between the camera and the machine steps aside
     const inFront = (z) => !!m && z > m.pos[1] + 3;
-    for (const o of mill.machines) slots[o.id].visible = !inFront(o.pos[1]);
+    // and so does anything lost in the haze beyond it
+    const far = (o) => !!m && Math.abs(o.pos[0] - m.pos[0]) - (o.size[0] + m.size[0]) / 2 > 9;
+    for (const o of mill.machines) slots[o.id].visible = o === m || (!inFront(o.pos[1]) && !far(o));
     storeGroup.visible = !inFront(store.pos[1]);
     if (m) aimShadows(m.pos[0], m.pos[1], Math.max(4.5, m.size[0] * 0.62));
     else aimShadows(0, 0, 42);
@@ -267,7 +269,7 @@ export function createScene(canvas, mill) {
   function render(dt, moving, look) {
     lamp.position.copy(camera.position);
     lamp.target.position.copy(look);
-    lamp.intensity += ((focused ? 0.75 : 0) - lamp.intensity) * (1 - Math.exp(-dt * 3));
+    lamp.intensity += ((focused ? 0.4 : 0) - lamp.intensity) * (1 - Math.exp(-dt * 3));
     if (focused) { // close to a part, fit the shadows to what is in view, and keep them moving
       const half = Math.min(Math.max(4.5, focused.size[0] * 0.62), Math.max(0.09, camera.position.distanceTo(look) * 0.95));
       const gone = Math.hypot(look.x - aimed.x, look.y - aimed.y, look.z - aimed.z);
@@ -294,5 +296,5 @@ export function createScene(canvas, mill) {
     renderer.render(scene, camera);
   }
 
-  return { scene, camera, renderer, slots, setProcess, setTheme, setFree, render, focus, shade, redrawShadows: () => { renderer.shadowMap.needsUpdate = true; } };
+  return { scene, camera, renderer, slots, setProcess, setTheme, setFree, render, focus, light: (look, from) => { lamp.position.copy(from); lamp.target.position.copy(look); lamp.target.updateMatrixWorld(); lamp.intensity = 0.4; aimShadows(look.x, look.z, Math.max(0.09, from.distanceTo(look) * 0.95), look.y); sun.target.updateMatrixWorld(); }, shade, redrawShadows: () => { renderer.shadowMap.needsUpdate = true; } };
 }

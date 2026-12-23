@@ -3,8 +3,9 @@
 // the combed slivers then run along +X to the drafting system and the can.
 import * as THREE from 'three';
 import {
-  arc, box, can, Coiler, coilerHousing, Copies, Cover, emergencyStop, FourOverThree, lapMeshes, loadCad, mat, rbox, Ribbon, rollerGeometry, screen, signalLamp,
-  sliverMaterial, Strand, tag, TAU, toothedGeometry, toothedSector, trumpet, tuftGeometry, Web,
+  airCylinder, arc, bearing, BeltDrive, bolts, box, can, Coiler, coilerHousing, coilSpring, Copies, Cover, emergencyStop, FourOverThree, fuse, hose, lapMeshes,
+  loadCad, mat, motor, rbox, Ribbon, rollerGeometry, screen, sensorHead, signalLamp, sliverMaterial, Strand, tag, TAU, toothedGeometry, toothedSector,
+  trumpet, tuftGeometry, Web,
 } from '../core/parts.js';
 
 const { lerp, clamp, smoothstep } = THREE.MathUtils, DEG = Math.PI / 180;
@@ -159,7 +160,7 @@ export async function createInternals({ data }) {
     s.set(c.getSpacedPoints(39), 0.0075);
     return s;
   });
-  add(S, 'table', ...lanes, new Copies(new THREE.CylinderGeometry(0.007, 0.007, 0.02, 16), mat.brass, Z.map((z, i) => [TABLE.x + i * TABLE.lane - 0.012, TABLE.y, z - 0.03])));
+  add(S, 'table', fuse(lanes), new Copies(new THREE.CylinderGeometry(0.007, 0.007, 0.02, 16), mat.brass, Z.map((z, i) => [TABLE.x + i * TABLE.lane - 0.012, TABLE.y, z - 0.03])));
 
   // ---------- drafting system, coiler ----------
   const D = new THREE.Group(), funnel = { x: 0.176, y: -0.14 };
@@ -174,7 +175,7 @@ export async function createInternals({ data }) {
     s.set(new THREE.CatmullRomCurve3([V(0.95, TABLE.y, z), V(1.1, TABLE.y + 0.004, z), V(1.3, lerp(TABLE.y, DRAFT.y, 0.6), lerp(z, zi, 0.6)), V(1.46, DRAFT.y, zi), V(DRAFT.x - 0.06, DRAFT.y, zi)], false, 'centripetal').getSpacedPoints(25), 0.0072);
     return s;
   });
-  add(group, 'table', ...risers);
+  add(group, 'table', fuse(risers));
   const dweb = new Web({ wide: 0.16, tip: 0.012, nx: 12, nz: 20 });
   add(D, 'draft', dweb);
   const cone = trumpet(0.7); cone.geometry.rotateZ(-0.95); cone.position.set(funnel.x - 0.012, funnel.y + 0.03, 0);
@@ -184,6 +185,17 @@ export async function createInternals({ data }) {
   const rise = add(group, 'sliver', new Strand({ points: 50, sides: 9, material: outMat }));
   const gates = [V(2.35, 1.52, 0.2), V(COIL.x - 0.02, COIL.head + 0.42, 0)];
   add(group, 'sliver', ...gates.map((g) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.006, 8, 20).rotateY(Math.PI / 2), mat.brass); t.position.copy(g); return t; }), box(0.018, 0.62, 0.018, mat.darkSteel, 2.35, 1.2, 0.165), box(0.018, 0.1, 0.018, mat.darkSteel, COIL.x - 0.02, COIL.head + 0.38, -0.036));
+
+  // ---------- springs, bearings, drives, sensors ----------
+  const spring = coilSpring(0.0072, 0.03, 7, 0.0011).rotateZ(0.5).translate(-0.071, 0.02, 0);
+  add(nip, 'uppernip', new Copies(spring, mat.steel, Z.flatMap((z) => [[0, 0, z - 0.13], [0, 0, z + 0.13]])));
+  add(nip, 'feedroll', new Copies(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 6).rotateX(Math.PI / 2), mat.brass, Z.map((z) => [-0.042, 0.0145, z + LAP_W / 2 + 0.006])));
+  add(S, 'comb', ...[1, 2, 3, 4, 5, 6, 7].map((i) => { const b = bearing(0.02, COMB.x, COMB.y, Z[i] + PITCH / 2 - 0.02); return b; }));
+  add(topDet, 'detach', ...DET.flatMap(({ x }) => [airCylinder([x + 0.004, NIP_Y + 0.13, FACE + 0.006], [x, NIP_Y + DT + 0.006, FACE + 0.006], 0.007)]));
+  add(S, 'trumpet', ...Z.slice(0, 3).map((z) => sensorHead(0.335, 0.965, z + 0.03, 0.55)), bolts(Z.flatMap((z) => [-0.12, 0.12].map((d) => [0.26, 0.951, z + d])), { face: 'y', r: 0.004 }));
+  const box1 = rbox(0.42, 0.62, 0.34, mat.oil, 0.52, 0.72, -0.3, 0.03), gear = motor({ r: 0.1, len: 0.28 }), pull = new BeltDrive({ a: [0.52, 0.86], ra: 0.075, b: [0.86, 0.26], rb: 0.05, z: -0.1 });
+  gear.position.set(0.86, 0.26, -0.28);
+  add(group, 'brush', box1, gear, pull, bolts([0.36, 0.68].flatMap((x) => [0.48, 0.72, 0.96].map((y) => [x, y, -0.126])), { r: 0.009 }));
 
   // ---------- fibres of the fringe: three pieces each, so they can bend round the comb ----------
   const GEN = 3, SEG = 3, near = 230, far = 24, FIB = near + far * (HEADS - 1);
@@ -252,6 +264,7 @@ export async function createInternals({ data }) {
     battMat.map.offset.y = -(fed * 2.2) % 1;
     fedTotal = fed;
     // detaching rollers
+    pull.turn(turns * 0.47);
     const D0 = detach(p), total = cycles * NET + D0;
     detLow.forEach((r) => { r.rotation.z = -(total / DR) % TAU; });
     detTop.forEach((r) => r.place(() => (total / DT) % TAU, 0, 'z'));

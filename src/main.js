@@ -339,4 +339,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-if (import.meta.env.DEV) window.mill = { THREE, scene, camera, controls, renderer: world.renderer, openMachine, goView: (v) => goView(v), select, built, slots, pinned: () => pinned(), get open() { return open; } };
+if (import.meta.env.DEV) window.mill = { THREE, world, scene, camera, controls, renderer: world.renderer, openMachine, goView: (v) => goView(v), select, built, slots, pinned: () => pinned(), get open() { return open; } };

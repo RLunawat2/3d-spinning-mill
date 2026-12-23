@@ -219,12 +219,12 @@ export function createUI({ root, mill, settings, on }) {
     if (row) {
       const ends = [], base = top - area.h * 0.17;
       for (const q of [...want].sort((a, b) => a.hx - b.hx)) {
-        const p = pin(q.id), x = Math.max(area.x + 10 + p.w / 2, Math.min(area.x + area.w - 10 - p.w / 2, q.hx));
+        const p = pin(q.id), over = map.getBoundingClientRect(), start = over.width && base - p.h < over.bottom + 4 ? over.right : area.x; // beside the mini-map, not under it
+        const x = Math.max(start + 10 + p.w / 2, Math.min(area.x + area.w - 10 - p.w / 2, q.hx));
         let r = ends.findIndex((e) => e < x - p.w / 2 - 8);
         if (r < 0) r = ends.length;
         ends[r] = x + p.w / 2;
-        const over = map.getBoundingClientRect(), low = over.width && x - p.w / 2 < over.right + 4 ? over.bottom + 6 + p.h / 2 : area.y + p.h;
-        glide(p, x, Math.max(low, base - r * (p.h + 6)));
+        glide(p, x, Math.max(area.y + p.h, base - r * (p.h + 6)));
         p.btn.style.transform = `translate(${(p.cx - p.w / 2).toFixed(1)}px, ${(p.cy - p.h / 2).toFixed(1)}px)`;
         show(p, q, Math.max(p.cx - p.w / 2 + 8, Math.min(p.cx + p.w / 2 - 8, q.x)), p.cy + p.h / 2);
       }
@@ -361,7 +361,7 @@ export function createUI({ root, mill, settings, on }) {
       el('div.top', {}, el('div.views', { role: 'group', 'aria-label': 'Views' }, ...views.map((v) => el('button', { type: 'button', 'data-view': v, onclick: () => on.view(v) }, data.views[v]))), now),
       el('div.row', {}, play, el('div.sliders', {},
         slider('Cut away', state.cut, (v) => (v < 0.02 ? 'closed' : v <= 0.5 ? `${Math.round(v * 200)}% open` : `${Math.round(v * 200 - 100)}% spread`), (v) => { state.cut = v; }),
-        slider('Slow motion', Math.log(slowest * state.speed) / span, (v) => slowText(toSpeed(v)), (v) => { state.speed = toSpeed(v); }),
+        data.slowMotion.pace ? slider('Pace', Math.log(slowest * state.speed) / span, (v) => `${(Math.exp(v * span) / slowest).toFixed(1)}×`, (v) => { state.speed = Math.exp(v * span) / slowest; }) : slider('Slow motion', Math.log(slowest * state.speed) / span, (v) => slowText(toSpeed(v)), (v) => { state.speed = toSpeed(v); }),
         ...extra.filter(isSlider)), ...extra.filter((x, i) => !isSlider(x, i))));
     hint.hidden = true;
     panel.hidden = dock.hidden = false;
