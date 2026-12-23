@@ -1,0 +1,111 @@
+{
+  "name": "Blowroom",
+  "basis": "Modelled on the current Rieter VARIOline",
+  "slowMotion": { "slowest": 200, "fastest": 8, "start": 20 },
+  "controls": [
+    { "id": "bales", "type": "slider", "label": "Bale height left", "unit": "left", "start": 0.75 },
+    { "id": "clean", "type": "slider", "label": "Grid opening", "unit": "open", "start": 0.35 }
+  ],
+  "speedNotes": [
+    "The rollers with a published speed are slowed by the same amount, so their speed ratios are correct. Where the maker gives a range, the middle of it is used.",
+    "The tufts, the bale opener's travel and the small feed rollers move at a pace chosen for viewing. Real cotton stays in the mixer for many minutes, and travels through the ducts much faster than shown."
+  ],
+  "panel": {
+    "purpose": "Opens pressed bales into small tufts, takes out trash and dust, and mixes cotton from many bales so the yarn stays the same from week to week.",
+    "input": "Ginned cotton in pressed bales, with the straps and wrapping removed.",
+    "output": "Small, clean, well-mixed tufts, blown through a duct to the card.",
+    "principle": [
+      "Opening: toothed rollers pick off small tufts. A small tuft shows more of its surface, so more of the trash can be reached.",
+      "Cleaning: rollers carry the tufts over a grid. Trash is heavier than cotton, so it is thrown out through the gaps while the tufts pass on.",
+      "Mixing: eight shafts are filled one after another, but emptied all together. Cotton that arrived at different times leaves side by side.",
+      "Little by little: each machine cleans only a bit more than the one before, so the fibres are not broken."
+    ],
+    "settings": [
+      "Bales in the lay-down: which bales stand side by side decides the first mix.",
+      "Bite depth and roller speed on the bale opener: set the tuft size.",
+      "Roller speed and grid opening on the cleaners: more of either takes out more trash, but also more good fibre.",
+      "Fill level of the mixing shafts: the fuller they are, the longer the time span that is mixed."
+    ],
+    "defects": [
+      { "name": "Trash left in the cotton", "cause": "Tufts too large, grid too closed or roller too slow. The card then has to do the work." },
+      { "name": "Neps", "cause": "Fibres rolled into small knots by too much beating, blunt teeth or repeated passes." },
+      { "name": "Broken fibres", "cause": "Rollers too fast, or settings too close." },
+      { "name": "Shade or count changes in the yarn", "cause": "Too few bales in the mix, or mixing shafts run too empty." },
+      { "name": "Good fibre in the waste", "cause": "Grid too open for the cotton being used." }
+    ],
+    "waste": "Trash, seed bits, dust and some short fibre drop into boxes under the grids. Airlock rollers pass the waste on in bursts, so less air is used. Dust goes to the filter with the exhaust air."
+  },
+  "variants": {
+    "carded": "Carded route: the card is the last machine that can remove trash and neps, so good cleaning here matters even more.",
+    "combed": "Combed route: the line runs the same way. Longer, cleaner cotton is usually chosen, and the comber later takes out more short fibre and neps."
+  },
+  "model": {
+    "clearerRpm": 720, "clearerMm": 750, "mixingRpm": 555, "takeoffRpm": 660, "latticeMpm": 120, "beltMpm": 0.35,
+    "storeKg": 15, "lineKgH": 800, "assumedCleanerRpm": 800, "assumedOpenerRpm": 900
+  },
+  "numbers": [
+    { "label": "UNIfloc A 12, output", "value": "up to 2,400 kg/h with one mix of bales", "status": "sourced", "source": "varioline", "note": "Page 46." },
+    { "label": "UNIfloc A 12, take-off roller", "value": "312 double teeth", "status": "sourced", "source": "varioline", "note": "Page 25. Shown as 13 tilted discs of 24; that split is assumed." },
+    { "label": "UNIfloc A 12, bale lay-down", "value": "6 to 46 m long, up to 40,000 kg", "status": "sourced", "source": "varioline", "note": "Page 24. The model shows about 7.6 m." },
+    { "label": "UNIfloc A 12, take-off width", "value": "1,700 or 2,300 mm", "status": "sourced", "source": "varioline", "note": "Page 46. The narrower one is shown." },
+    { "label": "UNIclean B 12, pin roller", "value": "750 mm across, 480–960 rpm", "status": "sourced", "source": "varioline", "note": "Page 50. Shown at 720 rpm." },
+    { "label": "Pin roller, speed of the pin tips", "calc": "drumSpeed", "status": "calculated", "note": "π × 750 mm × 720 rpm." },
+    { "label": "Passes over the grid", "value": "5", "status": "sourced", "source": "varioline", "note": "Page 29, stated for the larger UNIclean B 15." },
+    { "label": "Cleaning efficiency, UNIclean B 12 and B 15", "value": "up to 90%", "status": "sourced", "source": "varioline", "note": "Page 28, the maker's claim." },
+    { "label": "UNImix B 76, mixing shafts", "value": "8", "status": "sourced", "source": "varioline", "note": "Page 56." },
+    { "label": "UNImix B 76, output", "value": "up to 1,200 kg/h of cotton", "status": "sourced", "source": "varioline", "note": "Page 56." },
+    { "label": "UNImix B 76, spiked lattice", "value": "21.6–216 m/min", "status": "sourced", "source": "varioline", "note": "Page 56. Shown at 120 m/min." },
+    { "label": "UNImix B 76, feed belt", "value": "0–0.7 m/min", "status": "sourced", "source": "varioline", "note": "Page 56. Shown at 0.35 m/min." },
+    { "label": "UNImix B 76, opening roller", "value": "500–610 rpm", "status": "sourced", "source": "varioline", "note": "Page 56. Taken here to be the mixing roller at the lattice, which is an assumption. Shown at 555 rpm." },
+    { "label": "UNImix B 76, take-off roller", "value": "660 rpm", "status": "sourced", "source": "varioline", "note": "Page 56." },
+    { "label": "UNIstore A 79, opening roller", "value": "320 mm across", "status": "sourced", "source": "varioline", "note": "Page 52. Its speed is not given." },
+    { "label": "UNIstore A 79, cotton held", "value": "15 kg", "status": "sourced", "source": "varioline", "note": "Page 52." },
+    { "label": "Time that store lasts at 800 kg/h", "calc": "fillTime", "status": "calculated", "note": "15 kg ÷ 800 kg/h. The line output of 800 kg/h is assumed." },
+    { "label": "Bale opener roller speed, cleaning roller speeds", "value": "not published in the brochure", "status": "assumed", "note": "The motion shown is only illustrative." }
+  ],
+  "sources": {
+    "varioline": { "title": "Rieter VARIOline brochure 2303-v9, September 2023", "url": "https://www.rieter.com/fileadmin/user_upload/products/documents/systems/fiber-preparation/varioline/rieter-varioline-brochure-2303-v9-96282-en.pdf" }
+  },
+  "sourceNote": "These figures were read directly from the maker's brochure.",
+  "simplified": [
+    "Outside sizes of each machine follow the brochure drawings. The parts inside are drawn from its descriptions, not from construction drawings.",
+    "The bale lay-down is shorter than the smallest real one, and only a few tufts are shown, larger than life.",
+    "The cotton in each mixing shaft is tinted so you can see it mix. Real cotton differs far less.",
+    "The metal and spark detector, foreign fibre detector and filter house are left out.",
+    "The grid opening slider shows the idea of the setting. The amount of trash is not calculated.",
+    "What goes wrong, and why, is general textile knowledge and was not checked against a source."
+  ],
+  "parts": {
+    "bales": { "name": "Bale lay-down", "job": "Bales from different lots stand side by side. Taking a little from each one is the first step of mixing.", "fault": "Too few bales, or uneven heights, and the mix changes as bales run out." },
+    "takeoff": { "name": "Take-off roller", "job": "Tilted toothed discs wobble as they turn and pluck very small tufts from the bale tops. The roller reverses when the machine travels back.", "fault": "Blunt or broken teeth pull large lumps, which are hard to clean." },
+    "tower": { "name": "Travelling tower", "job": "Carries the arm along the bales and lowers it a little on each run. It feels how hard each bale is and evens them out. A scanner stops it if someone steps close.", "fault": "If the depth is wrong, the tufts are uneven or the line runs short of cotton." },
+    "channel": { "name": "Suction channel", "job": "Air draws the tufts down the tower and along the floor to the next machine.", "fault": "Leaks or low suction let tufts settle and block the channel." },
+    "heavy": { "name": "Heavy-part separator", "job": "The air turns sharply. Light tufts follow it, but metal, stones and wood fly straight on into a box. Magnets hold iron pieces.", "fault": "A missed metal piece can damage the rollers that follow, or strike a spark and start a fire." },
+    "drum": { "name": "Pin roller", "job": "Double hooks carry the tufts round and over the grid again and again. The cotton is never gripped, so the fibres are treated gently.", "fault": "Bent or missing hooks leave tufts unopened and trash behind." },
+    "grid": { "name": "Grid bars", "job": "Three-sided bars under the roller. Tufts slide over them; trash falls through the gaps. The gaps can be set.", "fault": "Too closed: trash stays in. Too open: good fibre is lost." },
+    "airlock": { "name": "Waste box and airlock", "job": "Collects the trash. The star-shaped roller lets waste out without letting air through.", "fault": "If it leaks, air blows up through the grid and carries trash back into the cotton." },
+    "fan": { "name": "Transport fan", "job": "Moves the air that carries the tufts from machine to machine.", "fault": "Too weak: ducts block. Too strong: tufts are knotted into neps and energy is wasted." },
+    "duct": { "name": "Tuft ducts", "job": "Smooth pipes that carry the tufts in fast-moving air.", "fault": "Rough joints or dents catch fibre, which breaks away later as a lump." },
+    "shafts": { "name": "Mixing shafts", "job": "Filled one after another. At the bottom each one turns through 90° and becomes a layer, so eight different times lie on top of each other.", "fault": "If they run low, less cotton is mixed and the yarn varies." },
+    "belt": { "name": "Feed belt", "job": "Moves all eight layers slowly towards the spiked lattice.", "fault": "If it slips, the lattice is starved and the flow is uneven." },
+    "lattice": { "name": "Spiked lattice", "job": "A steep belt with spikes. It climbs past all eight layers at once and picks tufts from each of them.", "fault": "Bent spikes leave gaps, so some layers are taken faster than others." },
+    "mixroll": { "name": "Mixing roller", "job": "Turns against the lattice and throws the extra cotton back, so it is mixed once more. Its distance sets how much passes.", "fault": "Set too close, it rolls the cotton into neps. Too wide, lumps get through." },
+    "striproll": { "name": "Lattice take-off roller", "job": "Runs faster than the lattice and sweeps the tufts off its far side.", "fault": "If it is worn, cotton is carried round and builds up on the lattice." },
+    "module": { "name": "Cleaning module", "job": "Feed rollers hold the tufts while a saw-tooth roller combs them out over knives. It cleans finer than the pin roller.", "fault": "Too fast for the cotton, it breaks fibres and makes neps." },
+    "dust": { "name": "Dust extractor", "job": "Tufts land on a turning sieve drum. The dusty air goes through the holes to the filter.", "fault": "A blocked sieve leaves dust in the cotton and slows the air." },
+    "store": { "name": "Storage shaft", "job": "A small stock of tufts, so the cards are fed without a break.", "fault": "If it runs empty, the feed to the cards becomes uneven." },
+    "feedrolls": { "name": "Feed rollers", "job": "Grip the cotton and hand it slowly and evenly to the opening roller.", "fault": "Uneven grip lets lumps be snatched through." },
+    "finecleaner": { "name": "Opening roller and knives", "job": "The last opening. Fine teeth turn the tufts into small flakes, and knives catch the trash that is thrown off.", "fault": "Worn teeth or badly set knives leave trash for the card." },
+    "waste": { "name": "Waste pipe", "job": "Takes the trash from every machine to the filter room.", "fault": "If it blocks, the waste boxes fill up and trash gets back into the cotton." }
+  },
+  "views": {
+    "section": "Whole line",
+    "opener": "Bale opener",
+    "precleaner": "Pre-cleaner",
+    "mixer": "Mixer",
+    "lattice": "Spiked lattice",
+    "fine": "Fine cleaner",
+    "grid": "Last opening"
+  },
+  "quiz": []
+}

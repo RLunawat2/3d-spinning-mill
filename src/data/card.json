@@ -1,0 +1,116 @@
+{
+  "name": "Card",
+  "basis": "Modelled on the current Rieter C 81",
+  "slowMotion": { "slowest": 400, "fastest": 10, "start": 30 },
+  "controls": [
+    { "id": "can", "type": "slider", "label": "Sliver can", "unit": "full", "start": 0.55 },
+    { "id": "recycle", "type": "slider", "label": "Fibre carried round", "unit": "", "start": 0.35 }
+  ],
+  "speedNotes": [
+    "All the rollers, the flats and the sliver are slowed by the same amount, so their speed ratios are correct. The fibres ride at the speed of the roller they are on.",
+    "The flats look still because they are: they creep a few millimetres each second while the cylinder beneath them races past.",
+    "The chute rollers, the flat brush and the falling trash move at a pace chosen for viewing."
+  ],
+  "panel": {
+    "purpose": "Separates the tufts into single fibres, takes out the last trash, neps and some short fibre, and forms the first strand: the sliver.",
+    "input": "Small tufts from the blowroom, pressed into an even sheet called the batt.",
+    "output": "Card sliver: a thick, soft, untwisted rope of fibres, coiled in a can.",
+    "principle": [
+      "Opening: the licker-in's teeth tear fibres from the held batt. Trash is thrown off against knives.",
+      "Handing over: the cylinder runs faster than the licker-in in the same direction, and strips it clean.",
+      "Carding: the teeth of the flats face the teeth of the cylinder. Fibres caught between the two are combed apart, one from another.",
+      "Collecting: the doffer runs much slower than the cylinder, so fibres pile up on it and make a web.",
+      "Gathering: the web is drawn together through a funnel, the trumpet, and becomes a sliver."
+    ],
+    "settings": [
+      "Gap between cylinder and flats: a fraction of a millimetre. It is the most important setting on the card.",
+      "Cylinder and licker-in speed: faster opens better, but can break fibres.",
+      "Speed of the flats: faster takes out more waste, good and bad.",
+      "Draft: how much thinner the sliver is than the batt.",
+      "Production rate: slower gives cleaner sliver with fewer neps."
+    ],
+    "defects": [
+      { "name": "Neps in the web", "cause": "Blunt wire, too wide a gap, or too much cotton for the card." },
+      { "name": "Cloudy or uneven web", "cause": "Uneven batt, damaged wire or a loaded cylinder." },
+      { "name": "Holes or torn edges in the web", "cause": "Damaged wire on the doffer or take-off roller, or dirt at the edges." },
+      { "name": "Sliver too thick or thin", "cause": "The feed control is not correcting changes in the batt." },
+      { "name": "Trash in the sliver", "cause": "Licker-in knives set wrongly, or poor cleaning in the blowroom." }
+    ],
+    "waste": "Licker-in droppings are mostly trash. Flat strips are short fibre, neps and fine trash. Suction takes them away separately. No percentage is shown because none was found in the lookups."
+  },
+  "variants": {
+    "carded": "Carded route: the sliver goes straight to the draw frame. The card is the last chance to take out neps and short fibre.",
+    "combed": "Combed route: the sliver goes on to the lap former and comber, which take out more short fibre and neps. The card itself runs the same way."
+  },
+  "model": {
+    "cylinderMm": 1180, "cylinderRpm": 500, "lickerMm": 253, "lickerRatio": 0.5, "dofferMm": 680, "feedMm": 100,
+    "sliverKtex": 5, "kgPerHour": 100, "battGm": 700, "flatMmMin": 320, "activeFlats": 40
+  },
+  "numbers": [
+    { "label": "Working width", "value": "1,500 mm", "status": "sourced", "source": "c81" },
+    { "label": "Cylinder speed", "value": "340–650 rpm", "status": "sourced", "source": "c81", "note": "Shown at 500 rpm." },
+    { "label": "Cylinder surface speed", "calc": "cylinder", "status": "calculated", "note": "π × diameter × speed, with the assumed diameter below." },
+    { "label": "Flats at work", "value": "40", "status": "sourced", "source": "c81" },
+    { "label": "Speed of the flats", "value": "320 mm/min", "status": "sourced", "source": "tl", "note": "Given for an older card, not the C 81." },
+    { "label": "Batt weight", "value": "550–900 g per metre", "status": "sourced", "source": "c81", "note": "700 g is used here." },
+    { "label": "Sliver weight", "value": "4–12 ktex (grams per metre)", "status": "sourced", "source": "c81", "note": "5 ktex is used here." },
+    { "label": "Sliver count", "calc": "count", "status": "calculated", "note": "590.5 ÷ tex." },
+    { "label": "Output", "value": "up to 300 kg/h", "status": "sourced", "source": "c81", "note": "100 kg/h is assumed here for a fine cotton yarn." },
+    { "label": "Sliver speed", "calc": "delivery", "status": "calculated", "note": "100 kg/h ÷ 5 g per metre. The C 81 can deliver up to 500 m/min." },
+    { "label": "Total draft", "calc": "draft", "status": "calculated", "note": "Batt weight ÷ sliver weight. Fibre lost as waste is ignored." },
+    { "label": "Draft on an older card", "value": "60 to 250", "status": "sourced", "source": "tl" },
+    { "label": "Feed speed", "calc": "feed", "status": "calculated", "note": "Sliver speed ÷ draft." },
+    { "label": "Licker-in speed", "calc": "licker", "status": "calculated", "note": "Assumes its surface runs at half the cylinder's speed." },
+    { "label": "Doffer speed", "calc": "doffer", "status": "calculated", "note": "Assumes the doffer surface runs at sliver speed. In practice it is a little slower." },
+    { "label": "Cylinder surface speed to doffer surface speed", "calc": "ratio", "status": "calculated" },
+    { "label": "Gap, cylinder to flats", "value": "0.18–0.20 mm", "status": "sourced", "source": "tl", "note": "Given as 7 to 8 thousandths of an inch, for an older card." },
+    { "label": "Gap, cylinder to doffer", "value": "0.10–0.13 mm", "status": "sourced", "source": "tl", "note": "Given as 4 to 5 thousandths of an inch, for an older card." },
+    { "label": "Feed roller diameter", "value": "100 mm", "status": "sourced", "source": "tl", "note": "Given for an older card." },
+    { "label": "Diameters: cylinder, doffer, licker-in", "value": "1,180, 680 and 253 mm", "status": "assumed", "note": "Not given on the page for the C 81." }
+  ],
+  "sources": {
+    "c81": { "title": "Rieter card C 81, technical specification", "url": "https://www.rieter.com/products/systems/fiber-preparation/card-c-81" },
+    "tl": { "title": "Textile Learner: machines of cotton yarn manufacturing", "url": "https://textilelearner.net/machines-of-cotton-yarn-manufacturing/" }
+  },
+  "sourceNote": "These figures were read directly from the pages linked here.",
+  "simplified": [
+    "The wire teeth are drawn many times larger than life. Real teeth are too fine to see from here, but the way they lean is right.",
+    "Only a few of the fibres are shown, and thicker than life.",
+    "Roller directions, and flats running against the cylinder, follow common practice on current cards. They were not confirmed by a source.",
+    "The inside of the chute, the covers, the coiler and the can are assumed shapes.",
+    "Automatic wire grinding, the gap control and the can changer are left out.",
+    "The slider for fibre carried round again on the cylinder shows the idea. The amount is not calculated.",
+    "What goes wrong, and why, is general textile knowledge and was not checked against a source."
+  ],
+  "parts": {
+    "chute": { "name": "Chute feed", "job": "Stores tufts, opens them once more, and presses them with air into an even sheet as wide as the card.", "fault": "If the filling is uneven, thick and thin places go right through to the sliver." },
+    "batt": { "name": "Batt", "job": "The even sheet of tufts fed to the card.", "fault": "Gaps or lumps in it make the sliver uneven." },
+    "feed": { "name": "Feed roller", "job": "Pushes the batt forward very slowly. Its speed is adjusted all the time to keep the sliver weight steady.", "fault": "If it slips, clumps are snatched through and can damage the wire." },
+    "plate": { "name": "Feed plate", "job": "Holds the batt against the feed roller, so the licker-in combs it instead of grabbing it whole.", "fault": "Set too far away, tufts come through unopened. Too close, fibres break." },
+    "licker": { "name": "Licker-in", "job": "Saw-tooth roller that tears the batt into tiny tufts and single fibres. Most of the opening happens here.", "fault": "Blunt teeth leave tufts and trash. Too fast, it breaks fibres." },
+    "knives": { "name": "Mote knives and suction", "job": "Trash flies off the licker-in, is caught by the knife edge and sucked away.", "fault": "Set wrongly, trash stays in or good fibre is lost." },
+    "cylinder": { "name": "Cylinder", "job": "The main roller. Its wire teeth strip the licker-in, carry the fibres under the flats and hand them to the doffer.", "fault": "Blunt or dirty wire rolls fibres into neps, and the web turns cloudy." },
+    "fixed": { "name": "Fixed carding bars", "job": "Open the fibres a little more before and after the moving flats. Knives and suction between them remove dust.", "fault": "Set too close, they damage the wire. Too wide, they do nothing." },
+    "flats": { "name": "Revolving flats", "job": "Bars covered with fine wire, on an endless belt. Between flats and cylinder the fibres are separated. The flats hold on to short fibre, neps and trash.", "fault": "If the gap is uneven or the wire is worn, neps get through." },
+    "strips": { "name": "Flat brush and suction", "job": "Cleans the flats after each trip and takes away the strips.", "fault": "If it fails, the flats stay full and stop cleaning." },
+    "casing": { "name": "Under-casing", "job": "A smooth sheet round the lower part of the cylinder. It controls the air and keeps fibre on the wire.", "fault": "Dents or dirt disturb the air and make lumps in the web." },
+    "doffer": { "name": "Doffer", "job": "Runs much slower than the cylinder and takes fibre from it. Many layers land on top of each other and become a web.", "fault": "Damaged wire leaves holes or streaks in the web." },
+    "takeoff": { "name": "Take-off roller", "job": "Lifts the web off the doffer without tearing it.", "fault": "If it is dirty or set too wide, the web wraps round the doffer." },
+    "squeeze": { "name": "Squeezing rollers", "job": "Two smooth rollers draw the web forward and crush any trash that is left, so it falls out later.", "fault": "Uneven pressure makes the web wander or stick." },
+    "web": { "name": "Web", "job": "A thin veil of separated fibres, still lying in many directions. It is gathered from full width to a rope.", "fault": "Holes, clouds and specks here show that something upstream is wrong." },
+    "trumpet": { "name": "Trumpet and measuring discs", "job": "The funnel presses the web into a sliver. The discs measure its thickness and tell the feed roller to speed up or slow down.", "fault": "If the measurement is wrong, the sliver weight drifts." },
+    "sliver": { "name": "Sliver", "job": "A soft rope of parallel fibres with no twist. It holds together only by the fibres clinging to each other.", "fault": "Pulled too hard, it stretches and makes thin places in the yarn." },
+    "coiler": { "name": "Coiler", "job": "A turning wheel lays the sliver in neat loops, off centre.", "fault": "Badly laid loops tangle, and the sliver breaks when it is pulled out." },
+    "can": { "name": "Can", "job": "Collects the sliver and carries it to the next machine. It turns slowly, so the loops spread out evenly.", "fault": "Overfilled cans rub and stretch the sliver." }
+  },
+  "views": {
+    "section": "Whole card",
+    "chute": "Chute feed",
+    "feed": "Licker-in",
+    "carding": "Flats",
+    "doffing": "Doffer",
+    "web": "Web to sliver",
+    "coiler": "Coiler"
+  },
+  "quiz": []
+}
