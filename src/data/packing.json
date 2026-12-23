@@ -80,5 +80,11 @@
     "pallet": { "name": "Pallet", "job": "Carries the cartons to the lorry. This is where the journey from bale to cone ends.", "fault": "A badly stacked pallet crushes the lower cones." }
   },
   "views": { "section": "Whole line", "vessel": "Steam vessel", "gauges": "Gauges", "line": "Check and weigh", "robot": "Robot", "seal": "Seal and stack" },
-  "quiz": []
+  "quiz": [
+    { "ask": "Why is the yarn steamed before it is packed?", "options": [ "To give back moisture it lost, and to calm its twist", "To wash off the dirt", "To make it thinner" ], "why": "Cotton loses moisture in the warm spinning rooms.", "show": "vessel", "figure": "Moisture before and after" },
+    { "ask": "Why does the pump first take the air out of the vessel?", "options": [ "Trapped air would keep the steam out of the cones", "So that the doors open more easily", "To dry the yarn" ], "why": "If air stays in the cones, only the outside gets moist.", "show": "pump" },
+    { "ask": "Click the station where a cone from the wrong lot stands out.", "find": "inspect", "view": "line", "why": "Different cottons glow differently under ultraviolet light, although they look the same in daylight." },
+    { "ask": "How does the robot hold a cone?", "options": [ "By its tube, never by the yarn", "By the yarn on the outside", "By the loose yarn end" ], "why": "Gripping the yarn could crush or loosen its layers.", "show": "robot" },
+    { "ask": "The steam is too hot. What can go wrong with waxed knitting yarn?", "options": [ "The wax melts", "The yarn gets longer", "The cone turns back into roving" ], "why": "Hotter steam calms the twist more, but it melts wax and may yellow the cotton.", "show": "gauges", "figure": "Steam temperature for waxed knitting yarn" }
+  ]
 }

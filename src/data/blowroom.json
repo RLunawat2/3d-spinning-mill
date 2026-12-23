@@ -107,5 +107,11 @@
     "fine": "Fine cleaner",
     "grid": "Last opening"
   },
-  "quiz": []
+  "quiz": [
+    { "ask": "Why does the bale opener take only a little from each bale?", "options": [ "So that many bales are mixed from the very start", "So that the bales stay cold", "So that the trash stays behind in the bale" ], "why": "Taking small tufts from many bales is the first step of mixing. Too few bales in the mix can show up later as shade or count changes in the yarn.", "show": "takeoff" },
+    { "ask": "How does the pin roller get the trash out?", "options": [ "It throws the heavier trash out through the gaps in the grid", "It washes the tufts with water", "It burns off the leaf and seed" ], "why": "Trash is heavier than cotton. The roller swings the tufts over the grid bars, and the trash flies out through the gaps while the tufts pass on.", "show": "grid", "figure": "Passes over the grid" },
+    { "ask": "Click the part that climbs past all the layers at once and picks tufts from each of them.", "find": "lattice", "view": "mixer", "why": "The spiked lattice takes cotton from every layer at the same time, so cotton that arrived at different times leaves side by side." },
+    { "ask": "What happens if the rollers beat the cotton too hard or too often?", "options": [ "Fibres roll into small knots, called neps, or break", "The cotton turns into yarn too early", "Nothing: more beating is always better" ], "why": "That is why each machine cleans only a bit more than the one before.", "show": "drum" },
+    { "ask": "The grid is set wider open. What is the price of taking out more trash?", "options": [ "More good fibre is lost as well", "The tufts become larger", "The bales run out more slowly" ], "why": "Both a wider grid and a faster roller take out more trash, but also more good fibre. The setting has to suit the cotton.", "show": "grid" }
+  ]
 }

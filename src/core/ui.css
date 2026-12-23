@@ -147,6 +147,23 @@ body.min .panel footer { border-top: 0; padding-top: 0; }
 .legs button:hover::before, .legs button[aria-current="true"]::before { background: var(--soft); opacity: .55; }
 .legs i { background: var(--accent); }
 
+/* ---------- quiz ---------- */
+.scrolls h3:focus { outline: none; }
+.choices { display: grid; gap: .4rem; margin: .7rem 0; }
+.choices button { height: auto; min-height: 2.5rem; padding: .45rem .75rem; justify-content: space-between; text-align: left; white-space: normal; line-height: 1.3; }
+.choices button:disabled { opacity: 1; color: var(--soft); }
+.choices button.right { border-color: var(--ok); color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.choices button.wrong { border-color: var(--accent); color: var(--accent); }
+.verdict { background: var(--tint); border-radius: .7rem; padding: .7rem .9rem; margin: .7rem 0; }
+.verdict.good { background: var(--fill); }
+.verdict.good > b { color: var(--ok); }
+.verdict .num { border: 0; padding: .2rem 0 0; font-size: .92rem; }
+.after { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0; }
+.after .go { flex: 1; font-weight: 600; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.after .go:hover { background: var(--accent); filter: brightness(1.08); }
+.scores { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; margin: .4rem 0; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.scores dd { margin: 0; color: var(--soft); }
+
 /* ---------- before and after ---------- */
 .compare { position: absolute; background: var(--solid); padding: .7rem .9rem; display: flex; flex-direction: column; gap: .5rem; overflow-y: auto; scrollbar-width: thin; }
 .compare > * { flex: none; }

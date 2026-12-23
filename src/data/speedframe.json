@@ -90,5 +90,11 @@
     "doffer": { "name": "Empty tubes for doffing", "job": "Wait inside the machine. When the bobbins are full, the rail moves back and swaps them all.", "fault": "Fibre left on a tube stops the new roving from catching." }
   },
   "views": { "section": "Whole machine", "creel": "Creel", "drafting": "Drafting", "flyer": "Flyer", "presser": "Presser", "build": "Bobbin build-up", "drive": "Drive" },
-  "quiz": []
+  "quiz": [
+    { "ask": "Why does roving get only a little twist?", "options": [ "The ring frame must still be able to draw the fibres apart", "More twist would change its colour", "The flyer cannot turn any faster" ], "why": "Too little twist and the roving stretches. Too much and the ring frame cannot draft it.", "show": "roving", "figure": "Twist used here" },
+    { "ask": "What winds the roving on to the bobbin?", "options": [ "The bobbin turns slightly faster than the flyer", "The bobbin stands still", "A belt wraps round the bobbin" ], "why": "That small lead winds up exactly what the rollers deliver.", "show": "bobbin", "figure": "Bobbin ahead of the flyer by" },
+    { "ask": "Click the finger that lays the roving on the bobbin and presses it down.", "find": "presser", "view": "presser", "why": "The roving goes round the presser before it reaches the bobbin. More turns round it wind a firmer bobbin." },
+    { "ask": "What puts the twist in the roving?", "options": [ "The flyer, as it turns round", "The front rollers", "The bobbin rail" ], "why": "Each turn of the flyer puts in one turn of twist.", "show": "flyer" },
+    { "ask": "The roving is stretched and has thin places. What is a likely cause?", "options": [ "The winding tension is too high", "The cans are too full", "The rail moves too smoothly" ], "why": "Roving is weak on purpose, so too much pull makes it slip apart. Too little twist has the same result.", "show": "roving" }
+  ]
 }

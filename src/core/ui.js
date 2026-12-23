@@ -1,6 +1,7 @@
 // All on-screen controls. Knows nothing about any one machine: it draws from the JSON.
 import './ui.css';
 import { drawMark, drawSample, drawStrip } from './compare.js';
+import { createQuiz } from './quiz.js';
 
 // el('button.big', { onclick }, 'text', child...)
 export function el(spec, props = {}, ...kids) {
@@ -191,7 +192,8 @@ export function createUI({ root, mill, settings, on }) {
     const area = free();
     if (!area || !cur) return;
     const small = innerWidth <= 760;
-    const want = points.filter((q) => (settings.labels || q.id === part) && (!small || q.id === part)
+    const secret = finding(); // the names would give the answer away
+    const want = points.filter((q) => !secret && (settings.labels || q.id === part) && (!small || q.id === part)
       && q.x > area.x + 4 && q.x < area.x + area.w - 4 && q.y > area.y + 4 && q.y < area.y + area.h - 4);
     const live = new Set(want.map((q) => q.id));
     for (const p of pins.values()) if (!live.has(p.id)) hidePin(p);
@@ -266,7 +268,7 @@ export function createUI({ root, mill, settings, on }) {
 
   // ---------- machine panel ----------
   const title = el('h2', { tabIndex: -1 }), basis = el('small'), body = el('div.scrolls', { tabIndex: 0 });
-  const tabs = segment('Panel section', [['tour', 'Tour'], ['about', 'About'], ['parts', 'Parts'], ['speeds', 'Speeds'], ['sources', 'Figures']], 'about', (v) => { fold(false); showTab(v); });
+  const tabs = segment('Panel section', [['tour', 'Tour'], ['about', 'About'], ['parts', 'Parts'], ['speeds', 'Speeds'], ['sources', 'Figures'], ['quiz', 'Quiz']], 'about', (v) => { fold(false); showTab(v); });
   const foldBtn = iconButton('', 'down', 'Fold the panel', () => fold(!document.body.classList.contains('min')));
   function fold(yes) {
     document.body.classList.toggle('min', yes);
@@ -290,6 +292,8 @@ export function createUI({ root, mill, settings, on }) {
   const list = (items) => el('ul', {}, ...items.map((t) => el('li', {}, ...[].concat(t))));
   const h = (t) => el('h3', {}, t);
   const figure = (n, value, ...more) => el('div.num', {}, `${n.label} `, el(`span.badge.${n.status}`, {}, STATUS[n.status]), el('b', {}, value), n.note ? el('div.soft', {}, n.note) : null, ...more);
+  const quiz = createQuiz({ el, mill, stops, on, figure: (label) => { const n = cur.data.numbers.find((x) => x.label === label); return figure(n, n.value ?? cur.calc[n.calc]); } });
+  const finding = () => !!cur && tab === 'quiz' && quiz.finding;
   const weigh = (g) => `1 metre weighs ${g >= 1 ? Math.round(g) : g.toPrecision(2)} g`;
 
   // t: what tour.describe() returns, or null when the tour ends
@@ -326,7 +330,8 @@ export function createUI({ root, mill, settings, on }) {
     speedRows = null;
     const { data, calc } = cur, p = data.panel;
     body.scrollTop = 0;
-    if (id === 'tour') {
+    if (id === 'quiz') quiz.show(body, cur);
+    else if (id === 'tour') {
       const t = tour;
       body.replaceChildren(el('div', { role: 'status' }, h(t.title), el('p', {}, t.text), t.extra ? el('p', {}, t.extra) : ''),
         el('div.nowcard', {}, el('b', {}, 'The cotton now'), t.form, t.grams ? el('div.soft', {}, `${weigh(t.grams)} in this model`) : ''),
@@ -379,8 +384,8 @@ export function createUI({ root, mill, settings, on }) {
     play.setAttribute('aria-label', play.title);
   }
 
-  function openMachine({ id, data, calc, state, views }) {
-    cur = { data, calc };
+  function openMachine({ id, data, calc, state, views, viewParts }) {
+    cur = { id, data, calc, viewParts };
     part = null;
     clearPins();
     jump.value = id;
@@ -478,7 +483,11 @@ export function createUI({ root, mill, settings, on }) {
     toggleNames() { names.checked = !names.checked; names.onchange(); },
     at(id) { if (!cur) jump.value = id ?? ''; }, openMachine, closeMachine,
     refresh: () => { if (cur) showTab(tab); },
-    setPart(id) { part = id; if (cur) { if (id && innerWidth <= 760) fold(false); showTab('parts'); } },
+    get finding() { return finding(); },
+    foundPart: (id) => quiz.clicked(id),
+    openQuiz() { fold(false); showTab('quiz'); title.focus({ preventScroll: true }); },
+    // stay: keep the tab that is open, for the quiz
+    setPart(id, stay) { part = id; if (cur && !stay) { if (id && innerWidth <= 760) fold(false); showTab('parts'); } },
     setView(v) {
       for (const b of dock.querySelectorAll('[data-view]')) {
         b.setAttribute('aria-pressed', String(b.dataset.view === v));

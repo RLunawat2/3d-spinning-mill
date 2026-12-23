@@ -106,5 +106,11 @@
     "can": { "name": "Can", "job": "Carries the combed sliver to the draw frame.", "fault": "Overfilling rubs the top layers." }
   },
   "views": { "section": "Whole machine", "head": "Combing head", "combing": "Nippers and comb", "detaching": "Detaching", "noil": "Noil", "table": "Webs to slivers", "drafting": "Drafting", "coiler": "Coiler" },
-  "quiz": []
+  "quiz": [
+    { "ask": "What does the comber take out?", "options": [ "Short fibres and neps", "Long fibres", "Moisture" ], "why": "What it takes out is called noil. It is not lost: it is sold, or used for rotor yarns and other products.", "show": "duct", "figure": "Noil" },
+    { "ask": "Why does the circular comb not pull the long fibres out?", "options": [ "The nippers are holding them", "It turns too slowly", "Its teeth are too soft" ], "why": "Any fibre too short to be held by the nippers is carried away by the comb. The long ones are gripped and stay.", "show": "uppernip" },
+    { "ask": "Click the part that cleans the tail ends of the fibres while they are pulled forward.", "find": "topcomb", "view": "detaching", "why": "The circular comb cannot reach the tail ends, because the nippers hold them. The top comb drops in and cleans them as they slide through." },
+    { "ask": "Why do the detaching rollers turn back a little in every cycle?", "options": [ "To bring back the end of the web, so the new fringe can be laid on it", "To clean themselves", "To let the lap cool down" ], "why": "Each new fringe overlaps the one before. Then the rollers turn forward and pull it out.", "show": "detach", "figure": "Time for one cycle" },
+    { "ask": "Combed sliver has a regular wave of thick and thin places. Where does it come from?", "options": [ "From joining the web piece by piece", "From dirt in the can", "From the brush" ], "why": "Each cycle lays one piece of web on the last. The draw frame, which comes next, evens this out.", "show": "web" }
+  ]
 }

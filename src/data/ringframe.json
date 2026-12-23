@@ -123,5 +123,12 @@
     "cop": "Cop build-up",
     "drive": "Spindle drive"
   },
-  "quiz": []
+  "quiz": [
+    { "ask": "What makes the traveller run round the ring?", "options": [ "The yarn drags it", "It has a small motor", "The ring turns and carries it" ], "why": "The traveller has no drive of its own, and the ring stands still. The turning cop pulls the yarn, and the yarn pulls the traveller.", "show": "traveller", "figure": "Traveller speed" },
+    { "ask": "How is the yarn wound on the cop?", "options": [ "The traveller lags slightly behind the spindle", "The ring rail turns", "The front rollers push the yarn down" ], "why": "Friction and air drag hold the traveller back. That small difference in speed wraps the yarn on the cop.", "show": "cop", "figure": "Traveller lag" },
+    { "ask": "Click the tiny clip that puts in the twist and guides the yarn on to the cop.", "find": "traveller", "view": "ring", "why": "Each turn of the traveller round the ring puts about one turn of twist in the yarn." },
+    { "ask": "Click a roller that turns fastest and pulls the fibres out of the aprons.", "find": "front", "view": "drafting", "why": "The front rollers are the fastest of the three pairs. Most of the draft happens just before them." },
+    { "ask": "Where does the yarn usually break?", "options": [ "At the spinning triangle", "On the full cop", "On the roving bobbin" ], "why": "There the fibres are only just being gathered by the twist, so it is usually the weakest place.", "show": "triangle" },
+    { "ask": "The machine is changed over to a finer yarn. Which traveller does it need?", "options": [ "A lighter one", "A heavier one", "The same one" ], "why": "The weight of the traveller sets the yarn tension. A fine yarn is weaker, so it must be pulled less.", "show": "traveller" }
+  ]
 }

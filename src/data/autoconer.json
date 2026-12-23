@@ -92,5 +92,11 @@
     "doffer": { "name": "Travelling doffer", "job": "Runs along the machine, lifts out full cones, puts in empty tubes and starts them.", "fault": "If it lags behind, units with full cones stand idle." }
   },
   "views": { "section": "Whole machine", "unit": "One unit", "path": "Yarn path", "splice": "Splicer", "drum": "Drum and cone", "feed": "Cop feed", "doffer": "Doffer" },
-  "quiz": []
+  "quiz": [
+    { "ask": "Why is the yarn wound from cops on to cones?", "options": [ "To join many short lengths into one large package and take out faults", "To add more twist", "To make the yarn finer" ], "why": "Fineness and twist stay the same here. What changes is the length on one package and the number of faults.", "show": "cone", "figure": "Cops on a 2 kg cone" },
+    { "ask": "What does the cop do while its yarn is pulled off?", "options": [ "It stands still", "It turns very fast", "It turns backwards" ], "why": "The yarn comes off over the top. This works because the ring frame built the cop in short, cone-shaped layers.", "show": "cop" },
+    { "ask": "Click the part that measures the yarn with light and cuts it when a fault is too large.", "find": "clearer", "view": "path", "why": "The yarn clearer checks thickness and colour all the time." },
+    { "ask": "How are the two yarn ends joined?", "options": [ "A blast of air tangles their fibres into one yarn", "With a knot", "With glue" ], "why": "This is called splicing. Unlike a knot, a splice is hardly thicker than the yarn.", "show": "splicer", "figure": "When a splice is made" },
+    { "ask": "The clearer limits are set tighter. What happens?", "options": [ "Cleaner yarn, but more splices", "Fewer stops", "Softer cones" ], "why": "Every fault that is cut out has to be joined again, so the unit stops more often.", "show": "clearer" }
+  ]
 }

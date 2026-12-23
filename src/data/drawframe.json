@@ -99,5 +99,11 @@
     "changer": { "name": "Can changer", "job": "Holds the next empty can and swaps it in automatically.", "fault": "If the sliver is not parted cleanly, its end is lost and has to be found by hand." }
   },
   "views": { "section": "Whole machine", "creel": "Creel", "leveller": "Autoleveller", "drafting": "Drafting", "delivery": "Web to sliver", "coiler": "Coiler" },
-  "quiz": []
+  "quiz": [
+    { "ask": "Why are eight slivers fed in together?", "options": [ "Their thick and thin places partly cancel out", "To make the sliver eight times heavier", "So that the machine can run more slowly" ], "why": "A thick place in one sliver usually meets normal or thin places in the others.", "show": "sliver", "figure": "Effect of doubling alone" },
+    { "ask": "Eight slivers go in and one of the same weight comes out. What is the total draft?", "options": [ "Eight", "One", "Two" ], "why": "Eight times the weight goes in, so the bundle must be drawn out eight times.", "show": "front", "figure": "Draft used here" },
+    { "ask": "Click the part that feels how thick the bundle is.", "find": "scan", "view": "leveller", "why": "The tongue rides up on a thick place and drops on a thin one. The autoleveller uses that movement to correct the feed." },
+    { "ask": "A thick place reaches the rollers. What does the autoleveller do?", "options": [ "It slows the feed down", "It speeds the feed up", "It cuts the sliver" ], "why": "With less fed in while the front roller keeps its speed, the thick place is drawn out more. For a thin place the feed speeds up.", "show": "servo" },
+    { "ask": "A fault repeats in the sliver at a fixed length. What should you check first?", "options": [ "A worn or off-centre roller", "The number of cans", "The light in the hall" ], "why": "A damaged roller leaves its mark once in every turn, so the fault comes back at the same distance each time.", "show": "toprolls" }
+  ]
 }

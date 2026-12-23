@@ -76,6 +76,41 @@ export async function auditCompare() {
   return { bad, unusedStates: Object.keys(d.states).filter((s) => !used.has(s)) };
 }
 
+// Every question names real parts, views and figures, and a part to find can really be clicked in its view
+export async function auditQuiz() {
+  const { mill } = window, { renderer: { domElement: canvas }, camera, controls } = mill, bad = [], share = {};
+  let count = 0;
+  for (const id of Object.keys(mill.built)) {
+    await mill.openMachine(id);
+    const { data, inner } = mill.open;
+    for (let i = 0; i < 60 && mill.open.cut < 0.499; i++) await wait(50); // covers slide open
+    for (const q of data.quiz) {
+      const say = (t) => bad.push(`${id}: ${t}: ${q.ask}`);
+      count++;
+      if (!q.why) say('no reason given');
+      if (q.figure && !data.numbers.some((n) => n.label === q.figure)) say(`no figure "${q.figure}"`);
+      if (!q.find) {
+        if (!(q.options?.length === 3) || new Set(q.options).size !== 3) say('needs three different options');
+        if (!inner.views[inner.partView[q.show]]) say(`cannot show ${q.show}`);
+        continue;
+      }
+      if (!data.parts[q.find] || !inner.viewParts[q.view]?.includes(q.find)) { say('part is not in that view'); continue; }
+      mill.goView(q.view);
+      for (let i = 0; i < 80 && controls.flying; i++) controls.update(0.05);
+      camera.updateMatrixWorld();
+      const b = canvas.getBoundingClientRect(), f = document.querySelector('.panel').getBoundingClientRect().left, d = document.querySelector('.dock').getBoundingClientRect().top;
+      // Clicks on and close round the point its name would point at, then a coarse grid for its size on screen
+      const p = inner.anchors[q.find](new mill.THREE.Vector3()).add(mill.slots[id].position).project(camera), px = b.left + ((p.x + 1) / 2) * b.width, py = b.top + ((1 - p.y) / 2) * b.height;
+      const near = [[0, 0], [0, 8], [0, -8], [8, 0], [-8, 0], [0, 18], [0, -18], [18, 0], [-18, 0]].filter(([x, y]) => mill.partAt(px + x, py + y) === q.find).length;
+      let hit = 0, all = 0;
+      for (let x = b.left + 36; x < f; x += 72) for (let y = 110; y < d; y += 72) { all++; if (mill.partAt(x, y) === q.find) hit++; }
+      share[`${id} ${q.find}`] = `${near} of 9 near its label point, ${((hit / all) * 100).toFixed(1)}% of the view, at ${Math.round(px)},${Math.round(py)}`;
+      if (!near && !hit) say('cannot be clicked');
+    }
+  }
+  return { count, bad, share };
+}
+
 // All views of one machine on one page. pose: state to use for a view, e.g. { combing: { scrub: 0.2 } }
 export async function sheet(id, pose = {}, seconds = 2.5) {
   const { mill } = window, T = mill.THREE, R = mill.renderer;

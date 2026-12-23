@@ -85,7 +85,7 @@ async function openMachine(id, byTour = false) {
   b.inner.update(0, { ...state, process: settings.process });
   controls.setMode('orbit');
   world.focus(info[id]);
-  ui.openMachine({ id, data: b.data, calc: b.mod.calculated(b.data.model), state, views: Object.keys(b.inner.views) });
+  ui.openMachine({ id, data: b.data, calc: b.mod.calculated(b.data.model), state, views: Object.keys(b.inner.views), viewParts: b.inner.viewParts });
   ui.setMode('orbit');
   world.setFree(ui.free());
   showTags(false);
@@ -205,7 +205,7 @@ let lit = [];
 const roots = () => [open.inner.group, ...(open.ext.pick ?? [])];
 const eachRoot = (fn) => { for (const r of roots()) r.traverse(fn); };
 const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-function select(part, fly = false) {
+function select(part, fly = false, stay = false) {
   for (const [mesh, old] of lit) { mesh.material.dispose(); mesh.material = old; }
   lit = [];
   if (!open) return;
@@ -220,7 +220,7 @@ function select(part, fly = false) {
     });
     if (fly) goView(open.inner.partView[part]);
   }
-  ui.setPart(part);
+  ui.setPart(part, stay);
 }
 
 function hits(x, y) {
@@ -263,7 +263,11 @@ function partAt(x, y) {
   return best;
 }
 function pick(x, y) {
-  if (open) { const p = partAt(x, y); if (p) select(p); return; }
+  if (open) {
+    const p = partAt(x, y);
+    if (p) { if (ui.finding) ui.foundPart(p); else select(p); }
+    return;
+  }
   const m = machineAt(x, y);
   if (m) openMachine(m.id);
 }
@@ -275,7 +279,7 @@ canvas.addEventListener('pointerleave', () => { mouse = null; });
 function hover() {
   let name = '';
   if (mouse && !controls.flying) {
-    if (open) { const p = partAt(mouse.x, mouse.y); name = p ? open.data.parts[p].name : ''; }
+    if (open) { const p = partAt(mouse.x, mouse.y); name = !p ? '' : ui.finding ? 'Is it this part?' : open.data.parts[p].name; }
     else { const m = machineAt(mouse.x, mouse.y); name = m ? (built[m.id] ? `Open: ${m.name}` : `${m.name}: not built yet`) : ''; }
   }
   canvas.style.cursor = name ? 'pointer' : '';
@@ -325,6 +329,9 @@ const ui = createUI({
     tourStep,
     auto: () => setAuto(!tour.auto),
     compare,
+    quizView: (view) => { setAuto(false); select(null, false, true); if (view) goView(view); },
+    quizShow: (part, view) => { setAuto(false); select(part, false, true); goView(view ?? open.inner.partView[part]); },
+    quizNext: async (id) => { await openMachine(id); if (open?.id === id) ui.openQuiz(); },
     mode: (m) => { closeMachine(false); controls.setMode(m); ui.setMode(m); },
     overview,
     settings: () => world.setTheme(settings.theme),
@@ -423,4 +430,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-if (import.meta.env.DEV) window.mill = { THREE, world, scene, camera, controls, renderer: world.renderer, openMachine, goView: (v) => goView(v), select, tour, tourTo, compare, built, slots, pinned: () => pinned(), get open() { return open; } };
+if (import.meta.env.DEV) window.mill = { THREE, world, scene, camera, controls, renderer: world.renderer, openMachine, goView: (v) => goView(v), select, tour, tourTo, compare, partAt, built, slots, pinned: () => pinned(), get open() { return open; } };

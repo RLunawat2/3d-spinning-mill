@@ -112,5 +112,11 @@
     "web": "Web to sliver",
     "coiler": "Coiler"
   },
-  "quiz": []
+  "quiz": [
+    { "ask": "What is the main job of the card?", "options": [ "To separate the tufts into single fibres and form a sliver", "To twist the fibres into yarn", "To take out every short fibre" ], "why": "Between the flats and the cylinder the tufts are pulled apart. The fibres then leave as a web, which is gathered into a sliver.", "show": "cylinder" },
+    { "ask": "Which setting matters most for good carding?", "options": [ "The gap between cylinder and flats", "The size of the can", "The colour of the wire" ], "why": "If this gap is too wide, tufts and neps slip through without being opened.", "show": "flats", "figure": "Gap, cylinder to flats" },
+    { "ask": "Click the roller that runs much slower than the cylinder, so that fibres pile up on it and become a web.", "find": "doffer", "view": "doffing", "why": "Because the doffer is so much slower, many thin layers of fibre land on top of each other on it." },
+    { "ask": "What holds a card sliver together?", "options": [ "Only the fibres clinging to each other", "A strong twist", "A little glue" ], "why": "The sliver has no twist at all. That is why it is coiled in a can and moved with care.", "show": "sliver" },
+    { "ask": "There are too many neps in the web. What is a likely cause?", "options": [ "Blunt wire, or too wide a gap", "The can turns too slowly", "The web is too wide" ], "why": "Blunt teeth and a wide gap cannot open the small knots. Feeding too much cotton has the same effect.", "show": "web" }
+  ]
 }

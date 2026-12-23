@@ -81,5 +81,11 @@
     "suction": { "name": "Suction pipe", "job": "Takes away dust and loose fibre.", "fault": "If it is blocked, fluff falls into the sheet." }
   },
   "views": { "section": "Whole machine", "creel": "Creel", "drafting": "Drafting", "calender": "Calender", "winding": "Belt winding", "doff": "Finished laps" },
-  "quiz": []
+  "quiz": [
+    { "ask": "Why are the slivers turned into a lap?", "options": [ "The comber needs a flat, even sheet it can grip", "A lap is stronger than yarn", "To take out the short fibres" ], "why": "The nippers of the comber hold a wide, thin sheet much better than a row of round ropes.", "show": "lap", "figure": "Slivers laid together" },
+    { "ask": "What does the light drafting do for the comber?", "options": [ "It straightens the fibres, so fewer good ones are combed out", "It makes the sheet as thin as yarn", "It adds twist" ], "why": "It also lays many of the hooked fibre ends the right way round for the comb.", "show": "drafting", "figure": "Draft used here" },
+    { "ask": "Click the part that wraps round the lap and turns it, pressing evenly all the way round.", "find": "belt", "view": "winding", "why": "Because the belt presses gently on all sides, the lap can be wound fast and still stays round and firm." },
+    { "ask": "The layers of a lap stick together when it is unrolled. What was wrong?", "options": [ "Too little calender pressure, or too much draft", "The lap was wound too slowly", "The trolley came too late" ], "why": "The heavy calender rollers squeeze the sheet, so that its layers part cleanly in the comber.", "show": "calender" },
+    { "ask": "On which route is this machine used?", "options": [ "Only on the combed route", "Only on the carded route", "On both routes" ], "why": "On the carded route the card sliver goes straight to the draw frame, because there is no comber to feed.", "show": "doff" }
+  ]
 }

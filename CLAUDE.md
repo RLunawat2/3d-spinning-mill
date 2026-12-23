@@ -55,7 +55,7 @@ Light/dark, text size, reduced motion. Smooth on an ordinary laptop.
 - [x] 2. blowroom, card
 - [x] 3. drawframe, comber
 - [x] 4. speedframe, autoconer, packing
-- [ ] 5. Fibre tour (bale to cone), before/after view, quizzes
+- [x] 5. Fibre tour (bale to cone), before/after view, quizzes
 - [ ] 6. Experiments: draft, twist, spindle speed -> count, strength, end
       breaks (labelled as simplified models)
 
@@ -69,4 +69,7 @@ Light/dark, text size, reduced motion. Smooth on an ordinary laptop.
 - Ring frame figures come from search summaries, a few from the G 37.
 - Card flat speed and gaps are from an older card; roller sizes are assumed.
 - Insides of comber heads, lap belt path and autoconer units are assumed.
-- Quiz arrays in the data files are empty until Stage 5.
+- Tour stops: data/tour.json. Before/after: data/compare.json. Quiz: in each
+  machine's JSON, first option is the right one. check.js has auditTour(),
+  auditCompare() and auditQuiz().
+- Tour, before/after and quiz wording is general knowledge, not sourced.
