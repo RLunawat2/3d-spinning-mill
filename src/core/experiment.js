@@ -1,6 +1,7 @@
 // The spinning experiment: draft, twist and spindle speed in; count, strength and end breaks out.
 // A simplified model. What is exact, sourced or assumed is listed in data/experiment.json.
 import data from '../data/experiment.json';
+import { tr } from './i18n.js';
 
 export const lab = data;
 const TEX = 590.5; // tex = 590.5 / Ne
@@ -46,18 +47,18 @@ export function createLab({ el, slider, figure, link, on }) {
       path += `${path ? 'L' : 'M'}${x(v).toFixed(1)} ${y(of(r)).toFixed(1)}`;
     }
     const now = run(set), guide = svg('line', { y1: T, y2: B, class: 'guide', visibility: 'hidden' });
-    const g = svg('svg', { viewBox: `0 0 ${W} ${H + 8}`, role: 'img', 'aria-label': `${name} against ${s.label.toLowerCase()}. Now ${now.can ? text(of(now)) : 'cannot be spun'}.` },
+    const g = svg('svg', { viewBox: `0 0 ${W} ${H + 8}`, role: 'img', 'aria-label': tr('# against #. Now #.', name, s.label, now.can ? text(of(now)) : 'cannot be spun') },
       svg('line', { x1: L, x2: R, y1: B, y2: B, class: 'base' }), svg('line', { x1: L, x2: R, y1: y(1), y2: y(1), class: 'level' }), guide);
-    if (dead !== null) { g.append(svg('rect', { x: dead, y: T, width: R - dead, height: B - T, class: 'dead' })); if (R - dead > 80) { const t = svg('text', { x: (dead + R) / 2, y: (T + B) / 2 + 4, 'text-anchor': 'middle' }); t.textContent = 'too few fibres'; g.append(t); } }
-    if (out !== null && R - out > 50) { const t = svg('text', { x: out + 7, y: T + 6 }); t.textContent = `over ${text(top)}`; g.append(t); }
+    if (dead !== null) { g.append(svg('rect', { x: dead, y: T, width: R - dead, height: B - T, class: 'dead' })); if (R - dead > 80) { const t = svg('text', { x: (dead + R) / 2, y: (T + B) / 2 + 4, 'text-anchor': 'middle' }); t.textContent = tr('too few fibres'); g.append(t); } }
+    if (out !== null && R - out > 50) { const t = svg('text', { x: out + 7, y: T + 6 }); t.textContent = tr(`over ${text(top)}`); g.append(t); }
     g.append(svg('path', { d: path, class: 'line' }));
     if (now.can) g.append(svg('circle', { cx: x(set[moved]), cy: y(of(now)), r: 5, class: 'dot' }));
-    for (const [px, anchor, t] of [[L, 'start', s.low], [R, 'end', s.high]]) { const n = svg('text', { x: px, y: H + 4, 'text-anchor': anchor }); n.textContent = t; g.append(n); }
+    for (const [px, anchor, t] of [[L, 'start', s.low], [R, 'end', s.high]]) { const n = svg('text', { x: px, y: H + 4, 'text-anchor': anchor }); n.textContent = tr(t); g.append(n); }
     const note = el('span.soft', {}, '');
     g.onpointermove = (e) => {
       const b = g.getBoundingClientRect(), v = Math.max(s.min, Math.min(s.max, s.min + ((((e.clientX - b.left) / b.width) * W - L) / (R - L)) * (s.max - s.min))), snap = Math.round(v / s.step) * s.step, r = at(snap);
       guide.setAttribute('x1', x(snap)); guide.setAttribute('x2', x(snap)); guide.setAttribute('visibility', 'visible');
-      note.textContent = `at ${show[moved](snap)}: ${r.can ? text(of(r)) : 'cannot be spun'}`;
+      note.textContent = tr('at #: #', show[moved](snap), r.can ? text(of(r)) : 'cannot be spun');
     };
     g.onpointerleave = () => { guide.setAttribute('visibility', 'hidden'); note.textContent = ''; };
     return [g, note];
@@ -108,7 +109,7 @@ export function createLab({ el, slider, figure, link, on }) {
     set ??= standard(base);
     results = el('div');
     const sliders = data.sliders.map((s) => slider(s.label, (set[s.id] - s.min) / (s.max - s.min), (v) => show[s.id](stepped(s, v)), (v) => { set[s.id] = stepped(s, v); moved = s.id; update(); }));
-    sliders.forEach((n, i) => { const s = data.sliders[i]; n.title = s.note; n.querySelector('input').step = (1000 * s.step) / (s.max - s.min); }); // one arrow key press is one step
+    sliders.forEach((n, i) => { const s = data.sliders[i]; n.title = tr(s.note); n.querySelector('input').step = (1000 * s.step) / (s.max - s.min); }); // one arrow key press is one step
     host.replaceChildren(
       el('h3', {}, data.title), el('p.model', {}, el('span.badge.assumed', {}, 'Simplified model'), ` ${data.short}`),
       el('div.labset', {}, ...sliders),

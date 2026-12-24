@@ -1,6 +1,7 @@
 // Before and after: what goes into a machine and what comes out, drawn as magnified samples.
 // Knows nothing about the 3D scene. Samples are drawn once, so the view costs nothing while it is open.
 import data from '../data/compare.json';
+import { tr } from './i18n.js';
 import { figureOf, gramsPerMetre } from './tour.js';
 
 export const compareData = data;
@@ -15,7 +16,7 @@ export function describeCompare(what, id, process, built) {
   const before = side(c.before), after = side(c.after);
   return {
     what, before, after, same: c.same, note: data.note,
-    changes: c.changes.map((x) => ({ what: x.what, text: [x.text, x[process]].filter(Boolean).join(' '), figure: x.figure ? figureOf(built[id], x.figure) : null })),
+    changes: c.changes.map((x) => ({ what: x.what, text: [x.text, x[process]].filter(Boolean).map((t) => tr(t)).join(' '), figure: x.figure ? figureOf(built[id], x.figure) : null })),
     marks: Object.entries(data.marks).filter(([k]) => before.draw[k] || after.draw[k]),
   };
 }
@@ -129,7 +130,7 @@ const say = (g, text, x, y, size) => {
   g.font = `600 ${size}px "Segoe UI", system-ui, sans-serif`;
   g.textAlign = 'center';
   g.fillStyle = '#e9f0f3';
-  g.fillText(text, x, y);
+  g.fillText(tr(text), x, y);
 };
 
 // The magnified sample

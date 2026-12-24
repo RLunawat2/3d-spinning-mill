@@ -5,6 +5,7 @@ import {
   airCylinder, bearing, BeltDrive, bolts, box, can, canvasTexture, Coiler, Copies, Cover, emergencyStop, FourOverThree, fuse, hose, mat, motor, rbox, ringOf,
   rollerGeometry, screen, sensorHead, signalLamp, sliverMaterial, Strand, tag, TAU, trumpet, Web,
 } from '../core/parts.js';
+import { tr } from '../core/i18n.js';
 
 const lerp = THREE.MathUtils.lerp;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -171,7 +172,7 @@ export async function createInternals({ data, ext }) {
       g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
       g.fillStyle = '#dbe7ec';
       g.font = '600 24px "Segoe UI", system-ui, sans-serif';
-      g.fillText(name, 14, y - 66);
+      g.fillText(tr(name), 14, y - 66);
       g.strokeStyle = color;
       g.lineWidth = 5;
       g.beginPath();

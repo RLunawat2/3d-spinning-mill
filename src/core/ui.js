@@ -3,17 +3,19 @@ import './ui.css';
 import { drawMark, drawSample, drawStrip } from './compare.js';
 import { createQuiz } from './quiz.js';
 import { createLab, lab } from './experiment.js';
+import { tr } from './i18n.js';
 
-// el('button.big', { onclick }, 'text', child...)
+// el('button.big', { onclick }, 'text', child...)  Text is written in English and shown in the chosen language.
+const SPOKEN = new Set(['title', 'aria-label', 'aria-valuetext']);
 export function el(spec, props = {}, ...kids) {
   const [tag, ...cls] = spec.split('.');
   const n = document.createElement(tag || 'div');
   if (cls.length) n.className = cls.join(' ');
   for (const [k, v] of Object.entries(props)) {
-    if (k.startsWith('on') || k in n) n[k] = v;
-    else n.setAttribute(k, v);
+    if (k.startsWith('on') || k in n) n[k] = SPOKEN.has(k) ? tr(v) : v;
+    else n.setAttribute(k, SPOKEN.has(k) ? tr(v) : v);
   }
-  n.append(...kids.filter((x) => x !== null && x !== undefined));
+  n.append(...kids.filter((x) => x !== null && x !== undefined).map((x) => tr(x)));
   return n;
 }
 
@@ -32,7 +34,7 @@ export function loadSettings() {
   const media = (q) => window.matchMedia(q).matches;
   const base = {
     theme: media('(prefers-color-scheme: dark)') ? 'dark' : 'light',
-    textSize: 16, reducedMotion: media('(prefers-reduced-motion: reduce)'), process: 'combed', labels: true,
+    textSize: 16, reducedMotion: media('(prefers-reduced-motion: reduce)'), process: 'combed', labels: true, lang: 'en',
   };
   try { return { ...base, ...JSON.parse(localStorage.getItem(SAVED) || '{}') }; } catch { return base; }
 }
@@ -86,7 +88,8 @@ export function createUI({ root, mill, settings, on }) {
   const size = segment('Text size', [[14, 'A−'], [16, 'A'], [19, 'A+'], [22, 'A++']], settings.textSize, (v) => { settings.textSize = Number(v); size.set(v); apply(); });
   const flick = (key) => { const i = el('input', { type: 'checkbox', checked: settings[key], onchange: () => { settings[key] = i.checked; apply(); } }); return i; };
   const names = flick('labels');
-  const menu = el('div.menu.card', { hidden: true }, el('div.row', {}, 'Theme', theme), el('div.row', {}, 'Text size', size),
+  const lang = segment('Language', [['en', 'English'], ['hi', 'हिन्दी']], settings.lang, (v) => { settings.lang = v; save(); location.reload(); });
+  const menu = el('div.menu.card', { hidden: true }, el('div.row', {}, 'Language', lang), el('div.row', {}, 'Theme', theme), el('div.row', {}, 'Text size', size),
     el('label.switch', {}, 'Names on the parts', names), el('label.switch', {}, 'Reduced motion', flick('reducedMotion')),
     el('dl', {}, ...[
       ['Orbit', 'Drag to turn, right-drag or two fingers to slide, scroll or pinch to zoom. Arrow keys, + and − do the same.'],
@@ -274,7 +277,7 @@ export function createUI({ root, mill, settings, on }) {
   function fold(yes) {
     document.body.classList.toggle('min', yes);
     foldBtn.innerHTML = icon(yes ? 'down' : 'up');
-    const t = yes ? 'Unfold the panel' : 'Fold the panel';
+    const t = tr(yes ? 'Unfold the panel' : 'Fold the panel');
     foldBtn.title = t;
     foldBtn.setAttribute('aria-label', t);
     foldBtn.setAttribute('aria-expanded', String(!yes));
@@ -303,21 +306,21 @@ export function createUI({ root, mill, settings, on }) {
     tour = t;
     tabs.firstChild.hidden = foot.hidden = !t;
     tourBtn.setAttribute('aria-pressed', String(!!t));
-    if (!t) { if (was) tourBtn.textContent = was.n < was.total ? 'Resume tour' : 'Fibre tour'; if (cur && tab === 'tour') showTab('about'); return; }
-    tourBtn.textContent = 'End tour';
+    if (!t) { if (was) tourBtn.textContent = tr(was.n < was.total ? 'Resume tour' : 'Fibre tour'); if (cur && tab === 'tour') showTab('about'); return; }
+    tourBtn.textContent = tr('End tour');
     if (legs.children.length !== t.legs.length) legs.replaceChildren(...t.legs.map(() => el('button', { type: 'button' }, el('i'))));
     t.legs.forEach((l, i) => {
       const b = legs.children[i];
       b.onclick = () => on.jump(l.id);
-      b.title = l.name;
-      b.setAttribute('aria-label', `Go to ${l.name}`);
+      b.title = tr(l.name);
+      b.setAttribute('aria-label', tr('Go to #', l.name));
       b.setAttribute('aria-current', String(l.done > 0 && !t.legs[i + 1]?.done));
       b.style.flexGrow = l.stops;
       b.firstChild.style.width = `${(l.done / l.stops) * 100}%`;
     });
     tourBack.disabled = t.n === 1;
-    tourCount.textContent = `Stop ${t.n} of ${t.total}`;
-    tourNext.textContent = t.n < t.total ? 'Next' : 'Finish';
+    tourCount.textContent = tr(`Stop ${t.n} of ${t.total}`);
+    tourNext.textContent = tr(t.n < t.total ? 'Next' : 'Finish');
     setAuto(auto);
     showTab('tour');
     held?.focus({ preventScroll: true }); // changing machine hides the panel for a moment
@@ -371,7 +374,8 @@ export function createUI({ root, mill, settings, on }) {
 
   // ---------- machine controls ----------
   const dock = el('div.dock.card', { hidden: true, role: 'group', 'aria-label': 'Machine controls' });
-  const slider = (label, value, text, input) => {
+  const slider = (label, value, inEnglish, input) => {
+    const text = (v) => tr(inEnglish(v));
     const out = el('span', {}, text(value));
     const r = el('input', { type: 'range', min: 0, max: 1000, value: value * 1000, 'aria-label': label, 'aria-valuetext': text(value) });
     const paint = () => r.style.setProperty('--at', `${r.value / 10}%`);
@@ -385,7 +389,7 @@ export function createUI({ root, mill, settings, on }) {
     if (!playing) return;
     playing.running = !playing.running;
     play.innerHTML = icon(playing.running ? 'pause' : 'play');
-    play.title = playing.running ? 'Pause' : 'Run';
+    play.title = tr(playing.running ? 'Pause' : 'Run');
     play.setAttribute('aria-label', play.title);
   }
 
@@ -394,8 +398,8 @@ export function createUI({ root, mill, settings, on }) {
     part = null;
     clearPins();
     jump.value = id;
-    title.textContent = data.name;
-    basis.textContent = data.basis;
+    title.textContent = tr(data.name);
+    basis.textContent = tr(data.basis);
     const { slowest, fastest } = data.slowMotion; // e.g. 1000 means 1/1000 of real speed
     const span = Math.log(slowest / fastest);
     const toSpeed = (v) => 1 / Math.round(slowest / Math.exp(v * span));
@@ -449,11 +453,11 @@ export function createUI({ root, mill, settings, on }) {
     const jobs = [], canvas = (cls, props, draw) => { const n = el(`canvas.${cls}`, props); jobs.push(() => draw(n)); return n; };
     const side = (when, s) => el('figure', {},
       el('figcaption', {}, el('b', {}, when), el('strong', {}, s.name), el('span.soft', {}, s.grams ? weigh(s.grams).replace('metre', s.each ? 'metre of each' : 'metre') : '')),
-      canvas('sample', { role: 'img', 'aria-label': `${when}, close up: ${s.name}` }, (n) => drawSample(n, s.draw)),
-      canvas('strip', { role: 'img', 'aria-label': s.strip ?? `${s.name}, at the same scale as the other strands` }, (n) => drawStrip(n, s)));
+      canvas('sample', { role: 'img', 'aria-label': tr('#, close up: #', when, s.name) }, (n) => drawSample(n, s.draw)),
+      canvas('strip', { role: 'img', 'aria-label': s.strip ?? tr('#, at the same scale as the other strands', s.name) }, (n) => drawStrip(n, s)));
     const which = segment('Compare', [['machine', 'This machine'], ['mill', 'Whole mill']], c.what, (v) => on.compare(v));
     compare.replaceChildren(
-      el('header', {}, el('h2', {}, c.what === 'mill' ? 'From bale to yarn' : `Before and after: ${title.textContent}`), which, iconButton('', 'close', 'Close before and after', () => on.compare(null))),
+      el('header', {}, el('h2', {}, c.what === 'mill' ? 'From bale to yarn' : tr('Before and after: #', cur.data.name)), which, iconButton('', 'close', 'Close before and after', () => on.compare(null))),
       el('div.pair', {}, side('Before', c.before), side('After', c.after)),
       el('div.key', {}, ...c.marks.map(([k, text]) => el('span', {}, canvas('mark', { 'aria-hidden': 'true' }, (n) => drawMark(n, k)), text)), el('span.soft', {}, 'Lower strips: every strand at one scale')),
       el('div.changes', {}, ...c.changes.map((x) => el('div', {}, el('b', {}, x.what), x.text,
@@ -504,12 +508,12 @@ export function createUI({ root, mill, settings, on }) {
       }
     },
     setMode(m) { mode.set(m); pad.hidden = m !== 'walk' || !!cur; },
-    setHint(t) { hint.hidden = !t || !!cur; if (hint.textContent !== t) hint.textContent = t; },
-    now(text) { if (now.textContent !== text) now.textContent = text; },
+    setHint(text) { const t = tr(text); hint.hidden = !t || !!cur; if (hint.textContent !== t) hint.textContent = t; },
+    now(english) { const text = tr(english); if (now.textContent !== text) now.textContent = text; },
     speeds(rows) {
       if (!speedRows) return;
       if (speedRows.children.length !== rows.length) speedRows.replaceChildren(...rows.map((r) => el('tr', {}, el('td', {}, r.label), el('td'), el('td'))));
-      rows.forEach((r, i) => { const c = speedRows.children[i].children; c[1].textContent = r.real; c[2].textContent = r.shown; });
+      rows.forEach((r, i) => { const c = speedRows.children[i].children; c[1].textContent = tr(r.real); c[2].textContent = tr(r.shown); });
     },
   };
 }

@@ -76,5 +76,8 @@ Light/dark, text size, reduced motion. Smooth on an ordinary laptop.
 - Experiment (ring frame): model in core/experiment.js, constants and sources in
   data/experiment.json, check with auditLab(). How strongly breaks and strength
   react is assumed; sources were read from search summaries only.
+- Hindi: English stays the source text; data/hi.json maps it to Hindi through tr()
+  in core/i18n.js. New or changed text needs a new entry there: auditHindi() lists
+  what is missing. Translated by Claude, not checked by a textile specialist.
 - Hosted on GitHub Pages: every push to main builds and publishes the page
   (.github/workflows/pages.yml). The repository is public.

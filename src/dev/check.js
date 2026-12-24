@@ -137,6 +137,32 @@ export async function auditLab() {
   return { settings: n, bad };
 }
 
+// With Hindi chosen: goes everywhere in the app and lists every text that is still in English
+export async function auditHindi() {
+  const { mill } = window, { missed } = await import('/src/core/i18n.js'), { compareData: c } = await import('/src/core/compare.js'), { lab } = await import('/src/core/experiment.js'), { tr } = await import('/src/core/i18n.js');
+  if (document.documentElement.lang !== 'hi') return 'choose Hindi in the settings first';
+  const press = (sel) => document.querySelector(sel)?.click(), SKIP = new Set(['id', 'type', 'status', 'url', 'title', 'source', 'source2', 'view', 'part', 'machine', 'press', 'show', 'find', 'calc', 'model', 'sources', 'draw', 'weight', 'basisNote']);
+  const walk = (v, k) => { if (typeof v === 'string') tr(v); else if (v && typeof v === 'object') for (const [i, x] of Object.entries(v)) if (!SKIP.has(i) || (i === 'title' && k === 'stop')) walk(x, i); };
+  for (const b of Object.values(mill.built)) {
+    await mill.openMachine(b.data === undefined ? '' : Object.keys(mill.built).find((id) => mill.built[id] === b));
+    walk(b.data);
+    Object.values(b.mod.calculated(b.data.model)).forEach((x) => tr(x));
+    for (const t of ['parts', 'speeds', 'sources', 'quiz']) { press(`.panel nav [data-id="${t}"]`); await wait(160); }
+    for (const w of ['machine', 'mill']) await mill.compare(w);
+  }
+  for (const s of mill.tour.all) walk(s, 'stop');
+  for (const x of [...Object.values(c.machines), c.mill]) { walk(x.changes); tr(x.same); } walk(lab.goals); walk(lab.numbers); walk(lab.advice);
+  for (const x of Object.values(c.states)) { tr(x.name); tr(x.draw.label); }
+  for (const p of ['carded', 'combed']) for (const s of mill.tour.route(p).slice(0, 3)) await mill.tourTo(s);
+  await mill.openMachine('ringframe');
+  press('.lab');
+  await wait(200);
+  document.querySelectorAll('.labset input').forEach((i) => { for (const v of [0, 500, 1000]) { i.value = v; i.oninput(); } });
+  // Units, model names, key names and the titles of publications stay as they are
+  const titles = new Set([...Object.values(mill.built).map((b) => b.data), lab].flatMap((d) => Object.values(d.sources).map((s) => s.title))), fixed = /\b(rpm|ktex|mm|min|kg|tex|Ne|mbar|English|Esc|Space|RSB draw frame|OMEGAlap|UNI\w+|Comber E 90|Autoconer X6)\b/g;
+  return [...missed].filter((x) => !titles.has(x) && /[a-z]{2}/i.test(x.replace(fixed, '')));
+}
+
 // All views of one machine on one page. pose: state to use for a view, e.g. { combing: { scrub: 0.2 } }
 export async function sheet(id, pose = {}, seconds = 2.5) {
   const { mill } = window, T = mill.THREE, R = mill.renderer;

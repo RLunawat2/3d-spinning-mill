@@ -5,6 +5,7 @@ import {
   arc, barTexture, bolts, box, canvasTexture, CONE, coneTube, coneYarn, Copies, Cover, emergencyStop, Gauge, hose, lathe, mat, motor, plate, rbox, rollerGeometry, screen,
   sensorHead, signalLamp, tag, TAU, yarnMaterial,
 } from '../core/parts.js';
+import { tr } from '../core/i18n.js';
 
 const { lerp, clamp, smoothstep } = THREE.MathUtils;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -21,7 +22,7 @@ const cardboard = new THREE.MeshStandardMaterial({ roughness: 0.9, map: canvasTe
 const tape = new THREE.MeshStandardMaterial({ color: '#a97c45', roughness: 0.4 });
 
 const cartonLabel = new THREE.MeshStandardMaterial({ roughness: 0.6, map: canvasTexture(256, 128, (g) => {
-  g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#1d262c'; g.font = '700 30px "Segoe UI", sans-serif'; g.fillText('Cotton yarn', 14, 38); g.font = '600 26px "Segoe UI", sans-serif'; g.fillText('30s Ne  12 cones', 14, 70);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#1d262c'; g.font = '700 30px "Segoe UI", sans-serif'; g.fillText(tr('Cotton yarn'), 14, 38); g.font = '600 26px "Segoe UI", sans-serif'; g.fillText(tr('30s Ne  12 cones'), 14, 70);
   for (let i = 0, x = 14; i < 44; i++) { const w = 1 + ((i * 7) % 4); g.fillRect(x, 84, w, 34); x += w + 2 + (i % 2); }
 }) });
 

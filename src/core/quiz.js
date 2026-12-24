@@ -1,6 +1,8 @@
 // The quiz of one machine at a time, drawn in the panel. Questions live in each machine's JSON:
 //   { ask, options, why, show, figure }  the first option is the right one; they are shuffled here
 //   { ask, find, view, why }             the learner clicks the part in the 3D view
+import { tr } from './i18n.js';
+
 const SAVED = 'mill-quiz';
 
 export function createQuiz({ el, figure, mill, stops, on }) {
@@ -47,7 +49,7 @@ export function createQuiz({ el, figure, mill, stops, on }) {
     let choices = null;
     if (q.options) choices = r.order[r.n].map((i) => choice(i, q.options[i], i === 0));
     else if (r.list) choices = r.list.map((p) => choice(p, name(p), p === q.find));
-    const verdict = said && (said.ok ? 'Right.' : q.find && !r.list ? `Not quite: that is “${name(said.pick)}”. The right part is “${name(q.find)}”, lit up now.` : 'Not quite.');
+    const verdict = said && (said.ok ? 'Right.' : q.find && !r.list ? tr('Not quite: that is “#”. The right part is “#”, lit up now.', name(said.pick), name(q.find)) : 'Not quite.');
     const f = said && q.figure && figure(q.figure);
     body.replaceChildren(
       el('p.soft', {}, `Question ${r.n + 1} of ${total}`), el('h3', { tabIndex: -1 }, q.ask),
@@ -65,7 +67,7 @@ export function createQuiz({ el, figure, mill, stops, on }) {
       el('h3', { tabIndex: -1 }, `${r.right} of ${total} right`),
       el('p', {}, r.right === total ? 'You know how this machine works inside.' : 'Worth another look:'),
       r.missed.length ? el('ul', {}, ...r.missed.map((q) => el('li', {}, el('b', {}, q.ask), ` ${q.options ? `${q.options[0]}.` : `${name(q.find)}.`}`))) : '',
-      el('div.after', {}, button('Try again', () => { runs.delete(cur.id); on.quizView(null); draw('h3'); }), after ? button(`Next: ${after.name}`, () => on.quizNext(after.id), '.go') : ''),
+      el('div.after', {}, button('Try again', () => { runs.delete(cur.id); on.quizView(null); draw('h3'); }), after ? button(tr('Next: #', after.name), () => on.quizNext(after.id), '.go') : ''),
       el('h3', {}, 'Your best scores'),
       el('dl.scores', {}, ...mill.machines.flatMap((m) => [el('dt', {}, m.name), el('dd', {}, best[m.id] ? `${best[m.id][0]} of ${best[m.id][1]}` : 'not tried')])));
   }

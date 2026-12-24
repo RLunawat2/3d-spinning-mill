@@ -1,5 +1,6 @@
 // Shared parts. Every machine builds from these. Units are metres, +Y up.
 import * as THREE from 'three';
+import { tr } from './i18n.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -317,7 +318,7 @@ export function plate(kind, text = '', w = 0.16, h = 0.08) {
       g.beginPath(); g.moveTo(64, 20); g.lineTo(112, 104); g.lineTo(16, 104); g.closePath(); g.lineWidth = 9; g.lineJoin = 'round'; g.stroke();
       if (kind === 'volt') { g.beginPath(); g.moveTo(70, 42); g.lineTo(50, 74); g.lineTo(64, 74); g.lineTo(56, 98); g.lineTo(80, 64); g.lineTo(66, 64); g.closePath(); g.fill(); }
       else { g.beginPath(); g.arc(52, 82, 13, 0, TAU); g.arc(76, 82, 13, 0, TAU); g.fill(); g.fillRect(60, 44, 8, 26); }
-      g.font = '700 25px "Segoe UI", sans-serif'; (kind === 'volt' ? ['High', 'voltage'] : ['Moving', 'rollers']).forEach((t, i) => g.fillText(t, 126, 58 + i * 32));
+      g.font = '700 25px "Segoe UI", sans-serif'; (kind === 'volt' ? ['High', 'voltage'] : ['Moving', 'rollers']).forEach((t, i) => g.fillText(tr(t), 126, 58 + i * 32));
     } else { g.font = '700 32px "Segoe UI", sans-serif'; g.textAlign = 'center'; g.fillText(text, 128, 58); g.fillRect(28, 76, 200, 5); g.fillRect(28, 90, 140, 5); g.fillRect(28, 104, 170, 5); }
   }) });
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), plates[key]);
@@ -519,7 +520,7 @@ export function screen(title, w = 0.34, h = 0.22) {
     map: canvasTexture(256, 160, (g) => {
       g.fillStyle = '#0d2230'; g.fillRect(0, 0, 256, 160);
       g.fillStyle = '#e58a3c'; g.fillRect(0, 0, 256, 26);
-      g.fillStyle = '#fff'; g.font = '600 16px system-ui, sans-serif'; g.fillText(title, 10, 19);
+      g.fillStyle = '#fff'; g.font = '600 16px system-ui, sans-serif'; g.fillText(tr(title), 10, 19);
       g.fillStyle = '#3fb27f'; g.beginPath(); g.arc(238, 13, 6, 0, TAU); g.fill();
       [0.8, 0.62, 0.9, 0.7, 0.84, 0.55].forEach((v, i) => { g.fillStyle = i % 2 ? '#4f9cc4' : '#7cc3e6'; g.fillRect(14 + i * 22, 140 - v * 90, 14, v * 90); });
       g.strokeStyle = '#bfe3f5'; g.lineWidth = 3; g.beginPath();
@@ -946,7 +947,8 @@ export class Copies extends THREE.InstancedMesh {
 
 // ---------- labels ----------
 // Keeps the same size on screen however far away it is. height: share of the screen height.
-export function label(text, { number, sub = '', height = 0.052, tint = '#d9772b' } = {}) {
+export function label(english, { number, sub: note = '', height = 0.052, tint = '#d9772b' } = {}) {
+  const text = tr(english), sub = tr(note);
   const c = document.createElement('canvas'), g = c.getContext('2d');
   const font = '600 50px "Segoe UI", system-ui, sans-serif', small = '400 32px "Segoe UI", system-ui, sans-serif';
   g.font = font;

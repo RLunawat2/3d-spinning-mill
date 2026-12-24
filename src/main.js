@@ -7,6 +7,7 @@ import { createUI, loadSettings } from './core/ui.js';
 import { createTour } from './core/tour.js';
 import { describeCompare } from './core/compare.js';
 import { lab } from './core/experiment.js';
+import { loadLanguage, tr } from './core/i18n.js';
 
 const MACHINES = {
   blowroom: { code: () => import('./machines/blowroom.js'), data: () => import('./data/blowroom.json') },
@@ -22,6 +23,8 @@ const MACHINES = {
 
 const canvas = document.getElementById('view');
 const settings = loadSettings();
+await loadLanguage(settings.lang); // first: signs and labels are drawn once
+document.title = tr(mill.title);
 const world = createScene(canvas, mill);
 const { scene, camera, slots } = world;
 const controls = createControls(camera, canvas, mill, settings);
@@ -291,8 +294,8 @@ canvas.addEventListener('pointerleave', () => { mouse = null; });
 function hover() {
   let name = '';
   if (mouse && !controls.flying) {
-    if (open) { const p = partAt(mouse.x, mouse.y); name = !p ? '' : ui.finding ? 'Is it this part?' : open.data.parts[p].name; }
-    else { const m = machineAt(mouse.x, mouse.y); name = m ? (built[m.id] ? `Open: ${m.name}` : `${m.name}: not built yet`) : ''; }
+    if (open) { const p = partAt(mouse.x, mouse.y); name = !p ? '' : tr(ui.finding ? 'Is it this part?' : open.data.parts[p].name); }
+    else { const m = machineAt(mouse.x, mouse.y); name = m ? tr(built[m.id] ? 'Open: #' : '#: not built yet', m.name) : ''; }
   }
   canvas.style.cursor = name ? 'pointer' : '';
   ui.tip(name, mouse?.x, mouse?.y);
@@ -375,7 +378,7 @@ for (const [id, src] of Object.entries(MACHINES)) {
     world.shade(ext.group);
     world.redrawShadows();
     built[id] = { mod, data: data.default, ext, inner: null };
-  }).catch((err) => { console.error(err); notice = `${info[id].name} could not be loaded.`; });
+  }).catch((err) => { console.error(err); notice = tr('# could not be loaded.', info[id].name); });
 }
 
 // Where each named part is on screen, for the labels
@@ -437,7 +440,7 @@ function frame(now) {
     if (open) { ui.speeds(open.inner.readouts(open.state)); ui.now(open.inner.status?.(open.state) ?? ''); }
     else {
       const m = controls.mode === 'walk' && nearest();
-      const near = m ? `${m.name}. ${m.job} ${built[m.id] ? 'Click it or press E to open it.' : 'Not built yet.'}` : '';
+      const near = m ? [`${m.name}.`, m.job, built[m.id] ? 'Click it or press E to open it.' : 'Not built yet.'].map((t) => tr(t)).join(' ') : '';
       ui.setHint(notice || near || (seen ? '' : 'Click a machine to see inside it. Drag to look round, scroll to zoom.'));
     }
   }
