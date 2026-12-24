@@ -81,3 +81,5 @@ Light/dark, text size, reduced motion. Smooth on an ordinary laptop.
   what is missing. Translated by Claude, not checked by a textile specialist.
 - Hosted on GitHub Pages: every push to main builds and publishes the page
   (.github/workflows/pages.yml). The repository is public.
+  Settings > Pages > Source must stay on GitHub Actions: Deploy from a branch
+  serves the unbuilt source and the page goes blank.
